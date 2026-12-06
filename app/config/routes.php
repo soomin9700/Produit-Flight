@@ -5,6 +5,7 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
+use app\controllers\ProduitController;
 use app\models\Users;
 use app\models\Categories;
 use app\models\Objets;
@@ -31,6 +32,44 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/', function() use ($app) {
 		$auth = new Authentification($app);
 		$auth->index();
+	});
+
+	$router->get('/login', function() use ($app) {
+		$auth = new Authentification($app);
+		$auth->index();
+	});
+
+	$router->post('/login', function() use ($app) {
+		$auth = new Authentification($app);
+		$auth->login();
+	});
+
+	$router->get('/produits', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->index();
+	});
+
+	$router->get('/produits/@id', function($id) use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->show((int) $id);
+	});
+
+	$router->get('/produits/@id/modifier', function($id) use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->edit((int) $id);
+	});
+
+	$router->post('/produits/@id/modifier', function($id) use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->update((int) $id);
 	});
 
 

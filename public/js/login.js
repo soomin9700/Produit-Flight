@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // Envoyer les données
-        fetch('/log', {
+        fetch('/login', {
             method: 'POST',
             body: formData,
             headers: {
