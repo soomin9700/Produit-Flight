@@ -14,7 +14,7 @@ class Produit extends BaseModel
                   LEFT JOIN Etat e ON p.idEtat = e.id";
         $stmt = $this->db->prepare($query);
         $stmt->execute();
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        return $stmt->fetchAll();
     }
 
     public function getByIdCpl($id){
@@ -25,6 +25,6 @@ class Produit extends BaseModel
                   WHERE p.id = :id";
         $stmt = $this->db->prepare($query);
         $stmt->execute(['id' => $id]);
-        return $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $stmt->fetch();
     }
 }
