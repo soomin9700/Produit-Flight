@@ -1,30 +1,38 @@
 <?php
 
-/**
- * Application routes.
- *
- * @var \flight\net\Router $router
- * @var \flight\Engine<object> $app
- * @var \App\Utils\Config $config
- */
-
-use App\Controller\HomeController;
-use App\Controller\PostController;
-use App\Middleware\SecurityHeadersMiddleware;
-use App\Utils\DatabaseFactory;
+use app\controllers\ApiExampleController;
+use app\middlewares\SecurityHeadersMiddleware;
+use flight\Engine;
 use flight\net\Router;
+use app\controllers\Authentification;
+use app\models\Users;
+use app\models\Categories;
+use app\models\Objets;
+use app\models\Echanges;
+use app\models\Notifications;
+use app\models\Photos;
 
-$router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
+// Helper : vérifier si l'utilisateur est connecté, sinon rediriger
+function requireLogin() {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
     }
-}, [SecurityHeadersMiddleware::class]);
+    if (empty($_SESSION['user'])) {
+        Flight::redirect('/login');
+        return false;
+    }
+    return $_SESSION['user'];
+}
+
+$router->group('', function(Router $router) use ($app) {
+
+	$router->get('/', function() use ($app) {
+		$auth = new Authentification($app);
+		$auth->index();
+	});
+
+
+	
+}, [ SecurityHeadersMiddleware::class ]);

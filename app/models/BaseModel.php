@@ -1,0 +1,107 @@
+<?php
+
+namespace app\models;
+
+use PDO;
+
+/**
+ * Classe de base abstraite pour tous les modèles DAO
+ * Fournit des méthodes communes pour interagir avec la base de données
+ */
+abstract class BaseModel
+{
+    protected $table;
+    protected $pk;
+    protected $db;
+
+    public function __construct($db)
+    {
+        $this->db = $db;
+    }
+
+    /**
+     * Récupérer tous les enregistrements
+     */
+    public function getAll(int $limit = 0, int $offset = 0): array
+    {
+        $sql = "SELECT * FROM {$this->table}";
+        if ($limit > 0) {
+            $sql .= " LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
+        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Récupérer un enregistrement par ID
+     */
+    public function getById($id): array
+    {
+        $sql = "SELECT * FROM {$this->table} WHERE {$this->pk} = ? LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    /**
+     * Créer un nouvel enregistrement
+     */
+    public function create(array $data): string
+    {
+        $cols = array_keys($data);
+        $placeholders = array_fill(0, count($cols), '?');
+        $sql = "INSERT INTO {$this->table} (" . implode(',', $cols) . ") VALUES (" . implode(',', $placeholders) . ")";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(array_values($data));
+        return $this->db->lastInsertId();
+    }
+
+    /**
+     * Mettre à jour un enregistrement
+     */
+    public function update($id, array $data): int
+    {
+        $cols = array_keys($data);
+        $sets = array_map(function ($c) { return "{$c} = ?"; }, $cols);
+        $sql = "UPDATE {$this->table} SET " . implode(',', $sets) . " WHERE {$this->pk} = ?";
+        $params = array_merge(array_values($data), [$id]);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->rowCount();
+    }
+
+    /**
+     * Supprimer un enregistrement
+     */
+    public function delete($id): int
+    {
+        $sql = "DELETE FROM {$this->table} WHERE {$this->pk} = ?";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$id]);
+        return $stmt->rowCount();
+    }
+
+    /**
+     * Compter les enregistrements
+     */
+    public function count(): int
+    {
+        $sql = "SELECT COUNT(*) as total FROM {$this->table}";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return (int)$result['total'];
+    }
+
+    /**
+     * Vérifier si un enregistrement existe
+     */
+    public function exists($id): bool
+    {
+        $sql = "SELECT 1 FROM {$this->table} WHERE {$this->pk} = ? LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$id]);
+        return $stmt->fetch() !== false;
+    }
+}
