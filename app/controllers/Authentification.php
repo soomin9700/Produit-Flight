@@ -3,16 +3,14 @@
 namespace app\controllers;
 
 use flight\Engine;
-use app\models\Users;
+use app\models\Utilisateur;
 use app\models\Categories;
-use app\models\Notifications;
-use app\models\Objets;
-use app\models\Echanges;
-use app\models\Photos;
+use app\models\Produit;
+
 use Flight;
 
 class Authentification {
-
+    
 	protected Engine $app;
 
 	public function __construct($app) {
@@ -23,6 +21,51 @@ class Authentification {
         $this->app->render('Auth/login', [
             'title' => 'Authentification',
         ]);
+    }
+    public function login(): void{
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $request = $this->app->request();
+
+        $email = trim($request->data['email'] ?? '');
+        $password = $request->data['password'] ?? '';
+
+        if ($email === '' || $password === '') {
+            $this->app->render('Auth/login', [
+                'title' => 'Authentification',
+                'email' => $email,
+                'error' => 'Veuillez saisir votre email et votre mot de passe.',
+            ]);
+            return;
+        }
+
+        $users = new Utilisateur(Flight::db());
+        $result = $users->authenticate($email, $password);
+
+        if ($result['success']) {
+            $user = $result['user'];
+            unset($user['motDePasse']);
+            session_regenerate_id(true);
+            $_SESSION['user'] = $user;
+
+            $categoriesModel = new Categories(Flight::db());
+            $categories = $categoriesModel->getAll();
+            $prod = (new Produit(Flight::db()))->getAllCpl();
+
+            $this->app->render('admin/home', [
+                'user' => $user,
+                'categories' => $categories,
+                'produits' => $prod,
+            ]);
+        } else {
+            $this->app->render('Auth/login', [
+                'title' => 'Authentification',
+                'email' => $email,
+                'error' => 'Email ou mot de passe incorrect.',
+            ]);
+        }
     }
 
 	

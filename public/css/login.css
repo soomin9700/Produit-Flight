@@ -311,3 +311,10 @@ body {
         transform: translateY(0);
     }
 }
+
+.error-message {
+    color: #e74c3c;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    display: none; /* Masqué par défaut */
+}

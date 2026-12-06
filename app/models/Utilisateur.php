@@ -23,8 +23,7 @@ class Utilisateur extends BaseModel
     public function authenticate($email, $mdp) {
         $query = "SELECT * FROM Utilisateur WHERE email = :email ";
         $stmt = $this->db->prepare($query);
-        $stmt->bindParam(':email', $email);
-        $stmt->execute();
+        $stmt->execute(['email' => $email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($user && password_verify($mdp, $user['motDePasse'])) {

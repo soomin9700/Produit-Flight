@@ -1,0 +1,105 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\Categories;
+use app\models\Etat;
+use app\models\Produit;
+use flight\Engine;
+use Flight;
+
+class ProduitController
+{
+    protected Engine $app;
+
+    public function __construct(Engine $app)
+    {
+        $this->app = $app;
+    }
+
+    public function index(): void
+    {
+        $products = (new Produit(Flight::db()))->getAllCpl();
+        $this->app->render('admin/home', ['produits' => $products]);
+    }
+
+    public function show(int $id): void
+    {
+        $product = $this->findProduct($id);
+        if ($product === null) {
+            Flight::halt(404, 'Produit introuvable.');
+        }
+
+        $this->app->render('admin/produit-detail', ['produit' => $product]);
+    }
+
+    public function edit(int $id): void
+    {
+        $this->renderEditForm($id);
+    }
+
+    public function update(int $id): void
+    {
+        $product = $this->findProduct($id);
+        if ($product === null) {
+            Flight::halt(404, 'Produit introuvable.');
+        }
+
+        $request = $this->app->request();
+        $values = [
+            'libelle' => trim($request->data['libelle'] ?? ''),
+            'PU' => trim($request->data['PU'] ?? ''),
+            'idCategorie' => $request->data['idCategorie'] ?? '',
+            'idEtat' => $request->data['idEtat'] ?? '',
+        ];
+
+        $categoryId = filter_var($values['idCategorie'], FILTER_VALIDATE_INT);
+        $stateId = $values['idEtat'] === '' ? null : filter_var($values['idEtat'], FILTER_VALIDATE_INT);
+        $price = filter_var($values['PU'], FILTER_VALIDATE_FLOAT);
+        $categories = (new Categories(Flight::db()))->getAll();
+        $states = (new Etat(Flight::db()))->getAll();
+        $validCategoryIds = array_column($categories, 'id');
+        $validStateIds = array_column($states, 'id');
+
+        if (
+            $values['libelle'] === '' ||
+            $price === false || $price < 0 ||
+            $categoryId === false || !in_array($categoryId, $validCategoryIds) ||
+            ($stateId !== null && ($stateId === false || !in_array($stateId, $validStateIds)))
+        ) {
+            $this->renderEditForm($id, $values, 'Vérifiez le nom, le prix, la catégorie et l’état du produit.');
+            return;
+        }
+
+        (new Produit(Flight::db()))->update($id, [
+            'libelle' => $values['libelle'],
+            'PU' => $price,
+            'idCategorie' => $categoryId,
+            'idEtat' => $stateId,
+        ]);
+
+        Flight::redirect('/produits/' . $id);
+    }
+
+    private function findProduct(int $id): ?array
+    {
+        $product = (new Produit(Flight::db()))->getByIdCpl($id);
+        return is_array($product) ? $product : null;
+    }
+
+    private function renderEditForm(int $id, array $values = [], ?string $error = null): void
+    {
+        $product = $this->findProduct($id);
+        if ($product === null) {
+            Flight::halt(404, 'Produit introuvable.');
+        }
+
+        $this->app->render('admin/produit-edit', [
+            'produit' => $product,
+            'categories' => (new Categories(Flight::db()))->getAll(),
+            'etats' => (new Etat(Flight::db()))->getAll(),
+            'values' => $values,
+            'error' => $error,
+        ]);
+    }
+}
