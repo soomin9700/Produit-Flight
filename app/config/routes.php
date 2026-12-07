@@ -92,6 +92,13 @@ $router->group('', function(Router $router) use ($app) {
 		(new ProduitController($app))->recherche();
 	});
 
+	$router->get('/produits/creer', function() use ($app) {
+		if (requireLogin() === false || requireAdmin() === false) {
+			return;
+		}
+		(new ProduitController($app))->createForm();
+	});
+
 
 	
 }, [ SecurityHeadersMiddleware::class ]);

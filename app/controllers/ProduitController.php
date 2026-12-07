@@ -85,24 +85,30 @@ class ProduitController
         Flight::redirect('/produits/' . $id);
     }
 
-    public function create ():void {
-        $request = $this->app->request();
-        $libelle = $request->data['libelle'] ?? '';
-        $idCategorie = 1;
-        $PU = $request->data['PU'];
-        $img = $request->data['img'] ?? '';
-        $idEtat = 1;
-        $description = $request->data['description'] ?? '';
+    public function createForm ():void {
+        // $request = $this->app->request();
+        // $libelle = $request->data['libelle'] ?? '';
+        // $idCategorie = 1;
+        // $PU = $request->data['PU'];
+        // $img = $request->data['img'] ?? '';
+        // $idEtat = 1;
+        // $description = $request->data['description'] ?? '';
 
-        $produitModel = new Produit((Flight::db()))->create([
-            'libelle' => $libelle,
-            'idCategorie' => $idCategorie,
-            'PU' => $PU,
-            'img' => $img,
-            'idEtat' => $idEtat,
-            'idDescription' => $description
+        // (new Produit((Flight::db())))->create([
+        //     'libelle' => $libelle,
+        //     'idCategorie' => $idCategorie,
+        //     'PU' => $PU,
+        //     'img' => $img,
+        //     'idEtat' => $idEtat,
+        //     'idDescription' => $description
+        // ]);
+
+        // Flight::redirect('/produits/');
+
+        $this->app->render('admin/produit-edit', [
+            'categories' => (new Categories(Flight::db()))->getAll(),
+            'etats' => (new Etat(Flight::db()))->getAll(),
         ]);
-
 
     }
 
