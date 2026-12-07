@@ -25,50 +25,40 @@ class ClientController
     }
 
     /**
-     * liste des produits réservée aux clients
+     * liste filtrée et paginée des produits pour les clients.
+     * Utilise exactement la même méthode de recherche que l'admin.
      */
-    public function produits(): void
+    public function recherche(): void
     {
         $request = $this->app->request();
 
-        $filters = [
-            'search' => trim($this->queryValue($request->query, 'search')),
-            'idCategorie' => $this->queryValue($request->query, 'idCategorie'),
-            'idEtat' => $this->queryValue($request->query, 'idEtat'),
-            'prixMin' => $this->queryValue($request->query, 'prixMin'),
-            'prixMax' => $this->queryValue($request->query, 'prixMax'),
-        ];
+        $searchTerm = trim($request->query['search'] ?? '');
+        $idCategorie = $request->query['idCategorie'] ?? null;
+        $idEtat = $request->query['idEtat'] ?? null;
+        $prixMin = $request->query['prixMin'] ?? null;
+        $prixMax = $request->query['prixMax'] ?? null;
 
-        $produitModel = new Produit(Flight::db());
-        $total = $produitModel->compterRechercheProduit(
-            $filters['search'],
-            $filters['idCategorie'],
-            $filters['idEtat'],
-            $filters['prixMin'],
-            $filters['prixMax']
+        $produits = (new Produit(Flight::db()))->rechercheProduit(
+            $searchTerm,
+            $idCategorie,
+            $idEtat,
+            $prixMin,
+            $prixMax
         );
 
+        $total = count($produits);
         $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
-        $page = max(1, (int) $this->queryValue($request->query, 'page', '1'));
+        $page = max(1, (int) ($request->query['page'] ?? 1));
         if ($page > $pages) {
             $page = $pages;
         }
 
-        $products = $produitModel->rechercheProduitPaginated(
-            $filters['search'],
-            $filters['idCategorie'],
-            $filters['idEtat'],
-            $filters['prixMin'],
-            $filters['prixMax'],
-            self::PAGE_SIZE,
-            ($page - 1) * self::PAGE_SIZE
-        );
+        $produits = array_slice($produits, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE);
 
         $this->app->render('client/home', [
-            'produits' => $products,
+            'produits' => $produits,
             'categories' => (new Categories(Flight::db()))->getAll(),
             'etats' => (new Etat(Flight::db()))->getAll(),
-            'filters' => $filters,
             'page' => $page,
             'pages' => $pages,
             'total' => $total,
@@ -338,12 +328,5 @@ class ClientController
         }
 
         return $return;
-    }
-
-    private function queryValue($query, string $key, string $default = ''): string
-    {
-        $value = is_array($query) ? ($query[$key] ?? $default) : $default;
-
-        return is_scalar($value) ? (string) $value : $default;
     }
 }

@@ -69,6 +69,11 @@ $router->group('', function(Router $router) use ($app) {
 		$auth->login();
 	});
 
+	$router->post('/logout', function() use ($app) {
+		$auth = new Authentification($app);
+		$auth->logout();
+	});
+
 	$router->get('/produits', function() use ($app) {
 		if (requireLogin() === false) {
 			return;
@@ -81,7 +86,14 @@ $router->group('', function(Router $router) use ($app) {
 		if (requireRole(2) === false) {
 			return;
 		}
-		(new ClientController($app))->produits();
+		(new ClientController($app))->recherche();
+	});
+
+	$router->get('/client/recherche', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->recherche();
 	});
 
 	$router->get('/client/panier', function() use ($app) {
