@@ -55,8 +55,9 @@ function requireRole($idRole) {
 $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/', function() use ($app) {
-		$auth = new Authentification($app);
-		$auth->index();
+		// $auth = new Authentification($app);
+		// $auth->index();
+		(new ClientController($app))->recherche();
 	});
 
 	$router->get('/login', function() use ($app) {
@@ -83,16 +84,16 @@ $router->group('', function(Router $router) use ($app) {
 
 
 	$router->get('/client/produits', function() use ($app) {
-		if (requireRole(2) === false) {
+		if (requireRole(1) === true) {
 			return;
 		}
 		(new ClientController($app))->recherche();
 	});
 
 	$router->get('/client/recherche', function() use ($app) {
-		if (requireRole(2) === false) {
-			return;
-		}
+		// if (requireRole(1) === false ) {
+		// 	return;
+		// }
 		(new ClientController($app))->recherche();
 	});
 
@@ -169,9 +170,9 @@ $router->group('', function(Router $router) use ($app) {
 	});
 
 	$router->get('/produits/@id', function($id) use ($app) {
-		if (requireLogin() === false) {
-			return;
-		}
+		// if (requireLogin() === false) {
+		// 	return;
+		// }
 		(new ProduitController($app))->show((int) $id);
 	});
 
