@@ -1,3 +1,7 @@
+<?php
+$isClient = (int) ($_SESSION['user']['idRole'] ?? 0) === 2;
+$retourUrl = $isClient ? '/client/produits' : '/produits';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -40,8 +44,10 @@
                         </div>
                     </dl>
                     <div class="product-actions">
-                        <a class="admin-button admin-button-primary" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
-                        <a class="admin-button" href="/produits">Retour aux produits</a>
+                        <?php if (!$isClient): ?>
+                            <a class="admin-button admin-button-primary" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
+                        <?php endif; ?>
+                        <a class="admin-button" href="<?= $retourUrl ?>">Retour aux produits</a>
                     </div>
                 </div>
             </section>
