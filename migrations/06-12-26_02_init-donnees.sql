@@ -17,7 +17,7 @@ INSERT INTO etat (libelle) VALUES
 ('Indisponible');
 
 -- PRODUITS
-INSERT INTO Produit (libelle, idCategorie, PU, idEtat) VALUES
+INSERT INTO Produit_new (libelle, idCategorie, PU, idEtat) VALUES
 ('Ordinateur portable HP', 1, 2500000, 1),
 ('Souris sans fil', 3, 45000, 1),
 ('Clavier mécanique', 3, 120000, 1),
