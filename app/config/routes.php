@@ -64,12 +64,21 @@ $router->group('', function(Router $router) use ($app) {
 		(new ProduitController($app))->index();
 	});
 
-	$router->get('/produits/@id', function($id) use ($app) {
-		if (requireLogin() === false) {
+
+	$router->get('/produits/creer', function() use ($app) {
+		if (requireLogin() === false || requireAdmin() === false) {
 			return;
 		}
-		(new ProduitController($app))->show((int) $id);
+		(new ProduitController($app))->createForm();
 	});
+
+	$router->post('/produits/creer', function() use ($app) {
+		if (requireLogin() === false || requireAdmin() === false) {
+			return;
+		}
+		(new ProduitController($app))->create();
+	});
+
 
 	$router->get('/produits/@id/modifier', function($id) use ($app) {
 		if (requireLogin() === false || requireAdmin() === false) {
@@ -85,18 +94,18 @@ $router->group('', function(Router $router) use ($app) {
 		(new ProduitController($app))->update((int) $id);
 	});
 
+	$router->get('/produits/@id', function($id) use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->show((int) $id);
+	});
+
 	$router->get('/recherche', function() use ($app) {
 		if (requireLogin() === false) {
 			return;
 		}
 		(new ProduitController($app))->recherche();
-	});
-
-	$router->get('/produits/creer', function() use ($app) {
-		if (requireLogin() === false || requireAdmin() === false) {
-			return;
-		}
-		(new ProduitController($app))->createForm();
 	});
 
 
