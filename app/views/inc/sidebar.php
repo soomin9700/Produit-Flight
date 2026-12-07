@@ -1,10 +1,37 @@
+<?php
+$role = (int) ($_SESSION['user']['idRole'] ?? 0);
+$isClient = $role === 2;
+$produitsUrl = $isClient ? '/client/produits' : '/produits';
+$currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+$isProduitsPage = $isClient
+    ? strpos($currentPath, '/client/produits') === 0
+    : (strpos($currentPath, '/produits') === 0 || $currentPath === '/recherche');
+$isPanierPage = strpos($currentPath, '/client/panier') === 0;
+$panierCount = 0;
+
+if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_temp'])) {
+    foreach ($_SESSION['panier_temp'] as $item) {
+        $panierCount += max(0, (int) ($item['qte'] ?? 0));
+    }
+}
+?>
 <aside class="admin-sidebar" aria-label="Navigation principale">
-    <a class="admin-brand" href="/produits">VENTE</a>
+    <a class="admin-brand" href="<?= $produitsUrl ?>">VENTE</a>
 
     <nav class="admin-nav">
-        <a class="admin-nav-link" href="/produits" aria-current="page">
+        <a class="admin-nav-link" href="<?= $produitsUrl ?>" <?= $isProduitsPage ? 'aria-current="page"' : '' ?>>
             <span class="admin-nav-marker" aria-hidden="true"></span>
             <span>Produits</span>
         </a>
+
+        <?php if ($isClient): ?>
+            <a class="admin-nav-link" href="/client/panier" <?= $isPanierPage ? 'aria-current="page"' : '' ?>>
+                <span class="admin-nav-marker" aria-hidden="true"></span>
+                <span>Panier</span>
+                <?php if ($panierCount > 0): ?>
+                    <span class="admin-nav-badge"><?= (int) $panierCount ?></span>
+                <?php endif; ?>
+            </a>
+        <?php endif; ?>
     </nav>
 </aside>

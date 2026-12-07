@@ -4,8 +4,6 @@ namespace app\controllers;
 
 use flight\Engine;
 use app\models\Utilisateur;
-use app\models\Categories;
-use app\models\Produit;
 
 use Flight;
 
@@ -48,18 +46,15 @@ class Authentification {
             $user = $result['user'];
             unset($user['motDePasse']);
             session_regenerate_id(true);
+            unset($_SESSION['panier_temp'], $_SESSION['panier_flash']);
             $_SESSION['user'] = $user;
 
-            $categoriesModel = new Categories(Flight::db());
-            $categories = $categoriesModel->getAll();
-            $prod = (new Produit(Flight::db()))->getAllCpl();
+            if ((int) $user['idRole'] === 2) {
+                Flight::redirect('/client/produits');
+                return;
+            }
 
-            $this->app->render('admin/home', [
-                'user' => $user,
-                'categories' => $categories,
-                'produits' => $prod,
-                'etats' => (new \app\models\Etat(Flight::db()))->getAll(),
-            ]);
+            Flight::redirect('/produits');
         } else {
             $this->app->render('Auth/login', [
                 'title' => 'Authentification',
