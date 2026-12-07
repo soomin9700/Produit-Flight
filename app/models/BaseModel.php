@@ -26,7 +26,7 @@ abstract class BaseModel
     {
         $sql = "SELECT * FROM {$this->table}";
         if ($limit > 0) {
-            $sql .= " LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
+            $sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
         }
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
@@ -63,7 +63,8 @@ abstract class BaseModel
     public function update($id, array $data): int
     {
         $cols = array_keys($data);
-        $sets = array_map(function ($c) { return "{$c} = ?"; }, $cols);
+        $sets = array_map(function ($c) {
+            return "{$c} = ?"; }, $cols);
         $sql = "UPDATE {$this->table} SET " . implode(',', $sets) . " WHERE {$this->pk} = ?";
         $params = array_merge(array_values($data), [$id]);
         $stmt = $this->db->prepare($sql);
@@ -91,7 +92,7 @@ abstract class BaseModel
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return (int)$result['total'];
+        return (int) $result['total'];
     }
 
     /**
@@ -102,6 +103,15 @@ abstract class BaseModel
         $sql = "SELECT 1 FROM {$this->table} WHERE {$this->pk} = ? LIMIT 1";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$id]);
+        return $stmt->fetch() !== false;
+    }
+
+
+    public function existsBy(string $column, $value): bool {
+        $sql = "SELECT 1 FROM {$this->table} WHERE {$column} = ? LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$value]);
+
         return $stmt->fetch() !== false;
     }
 }

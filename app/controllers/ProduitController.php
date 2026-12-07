@@ -103,6 +103,27 @@ class ProduitController
         $idEtat = 1;
         $description = $request->data['description'] ?? '';
 
+        if ((new Produit(Flight::db()))->existsBy('libelle', $libelle)) {
+            $this->app->render('admin/produit-edit', [
+                'produit' => null,
+                'categories' => (new Categories(Flight::db()))->getAll(),
+                'etats' => (new Etat(Flight::db()))->getAll(),
+                'error' => 'Un produit avec ce nom existe déjà.',
+            ]);
+
+            return;
+        }
+
+        if ($PU<0) {
+            $this->app->render('admin/produit-edit', [
+                'produit' => null,
+                'categories' => (new Categories(Flight::db()))->getAll(),
+                'etats' => (new Etat(Flight::db()))->getAll(),
+                'error' => 'Le prix doit être supérieur ou égal à zéro.',
+            ]);
+            return;
+        }
+
         (new Produit((Flight::db())))->create([
             'libelle' => $libelle,
             'idCategorie' => $idCategorie,
