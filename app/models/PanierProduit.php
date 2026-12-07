@@ -65,4 +65,15 @@ class PanierProduit extends BaseModel
     {
         return is_array($id) && isset($id['idPanier'], $id['idProduit']);
     }
+
+    public function getByPanierId($idPanier): array
+    {
+        $sql = "SELECT pp.*, p.libelle AS produit_libelle
+                FROM {$this->table} pp
+                JOIN Produit p ON pp.idProduit = p.id
+                WHERE pp.idPanier = ?";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$idPanier]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

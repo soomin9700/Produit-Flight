@@ -206,6 +206,32 @@ body {
     font-size: 15px;
 }
 
+.order-search-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.order-search-field {
+    display: grid;
+    gap: 7px;
+    color: var(--admin-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.order-search-field input {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--admin-line);
+    border-radius: 0;
+    color: var(--admin-ink);
+    background: var(--admin-surface);
+    font: inherit;
+}
+
 .form-error {
     padding: 12px 14px;
     border-left: 3px solid #b64236;

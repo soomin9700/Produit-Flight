@@ -6,6 +6,7 @@ use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
 use app\controllers\ClientController;
+use app\controllers\CommandeController;
 use app\controllers\ProduitController;
 use app\models\Users;
 use app\models\Categories;
@@ -101,6 +102,20 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new ClientController($app))->panier();
+	});
+
+	$router->get('/admin/paniers', function() use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->index();
+	});
+
+	$router->get('/admin/paniers/@id', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->show((int) $id);
 	});
 
 	$router->post('/client/panier/ajouter', function() use ($app) {
