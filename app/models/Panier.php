@@ -104,4 +104,51 @@ class Panier extends BaseModel
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
     }
+
+    public function getStatDay(){
+        $sql = "SELECT
+            CASE strftime('%w', daty)
+                WHEN '0' THEN 'Dimanche'
+                WHEN '1' THEN 'Lundi'
+                WHEN '2' THEN 'Mardi'
+                WHEN '3' THEN 'Mercredi'
+                WHEN '4' THEN 'Jeudi'
+                WHEN '5' THEN 'Vendredi'
+                WHEN '6' THEN 'Samedi'
+            END AS jour,
+            COUNT(*) AS nombre_panier
+        FROM Panier
+        GROUP BY strftime('%w', daty)
+        ORDER BY strftime('%w', daty)";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function getStatVenteMois(){
+        $sql = "SELECT
+                strftime('%Y-%m', p.daty) AS mois,
+                SUM(pp.qte * pp.PU) AS chiffre_affaires
+            FROM Panier p
+            JOIN Panier_Produit pp ON pp.idPanier = p.id
+            WHERE p.daty >= date('now', 'start of month', '-4 months')
+            GROUP BY strftime('%Y-%m', p.daty)
+            ORDER BY mois ASC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function getProdStat(){
+        $sql = "SELECT
+                pr.libelle AS produit,
+                SUM(pp.qte) AS quantite_vendue
+            FROM Panier_Produit pp
+            JOIN Produit pr ON pp.idProduit = pr.id
+            GROUP BY pp.idProduit
+            ORDER BY quantite_vendue DESC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 }
