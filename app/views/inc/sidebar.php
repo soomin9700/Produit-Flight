@@ -3,6 +3,7 @@ $role = (int) ($_SESSION['user']['idRole'] ?? 0);
 $isClient = $role === 2;
 $produitsUrl = $isClient ? '/client/produits' : '/produits';
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+$isCommandesPage = strpos($currentPath, '/admin/paniers') === 0;
 $isProduitsPage = $isClient
     ? strpos($currentPath, '/client/produits') === 0
     : (strpos($currentPath, '/produits') === 0 || $currentPath === '/recherche');
@@ -23,6 +24,13 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
             <span class="admin-nav-marker" aria-hidden="true"></span>
             <span>Produits</span>
         </a>
+
+        <?php if ($role === 1): ?>
+            <a class="admin-nav-link" href="/admin/paniers" <?= $isCommandesPage ? 'aria-current="page"' : '' ?>>
+                <span class="admin-nav-marker" aria-hidden="true"></span>
+                <span>Commandes</span>
+            </a>
+        <?php endif; ?>
 
         <?php if ($isClient): ?>
             <a class="admin-nav-link" href="/client/panier" <?= $isPanierPage ? 'aria-current="page"' : '' ?>>
