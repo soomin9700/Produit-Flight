@@ -58,6 +58,7 @@ class Authentification {
                 'user' => $user,
                 'categories' => $categories,
                 'produits' => $prod,
+                'etats' => (new \app\models\Etat(Flight::db()))->getAll(),
             ]);
         } else {
             $this->app->render('Auth/login', [

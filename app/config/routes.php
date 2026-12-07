@@ -27,6 +27,19 @@ function requireLogin() {
     return $_SESSION['user'];
 }
 
+function requireAdmin() {
+	if (session_status() === PHP_SESSION_NONE) {
+		session_start();
+	}
+	if (empty($_SESSION['user']) || $_SESSION['user']['idRole'] !== 1) {
+		Flight::redirect('/login');
+		return false;
+	}
+	return $_SESSION['user'];
+}
+
+
+
 $router->group('', function(Router $router) use ($app) {
 
 	$router->get('/', function() use ($app) {
@@ -59,7 +72,7 @@ $router->group('', function(Router $router) use ($app) {
 	});
 
 	$router->get('/produits/@id/modifier', function($id) use ($app) {
-		if (requireLogin() === false) {
+		if (requireLogin() === false || requireAdmin() === false) {
 			return;
 		}
 		(new ProduitController($app))->edit((int) $id);
@@ -70,6 +83,13 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new ProduitController($app))->update((int) $id);
+	});
+
+	$router->get('/recherche', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->recherche();
 	});
 
 
