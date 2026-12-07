@@ -10,6 +10,8 @@ use Flight;
 
 class ProduitController
 {
+    private const DEFAULT_PRODUCT_IMAGE = 'images/objets/obj_14_1_1770711159.jpg';
+
     protected Engine $app;
 
     public function __construct(Engine $app)
@@ -75,52 +77,62 @@ class ProduitController
             return;
         }
 
+        try {
+            $image = $this->storeUploadedImage() ?? ($product['img'] ?: self::DEFAULT_PRODUCT_IMAGE);
+        } catch (\InvalidArgumentException $exception) {
+            $this->renderEditForm($id, $values, $exception->getMessage());
+            return;
+        }
+
         (new Produit(Flight::db()))->update($id, [
             'libelle' => $values['libelle'],
             'PU' => $price,
             'idCategorie' => $categoryId,
             'idEtat' => $stateId,
+            'img' => $image,
         ]);
 
         Flight::redirect('/produits/' . $id);
     }
 
-    public function createForm ():void {
+    public function createForm(): void
+    {
         $this->app->render('admin/produit-edit', [
-            'produit' =>  null,
+            'produit' => null,
             'categories' => (new Categories(Flight::db()))->getAll(),
             'etats' => (new Etat(Flight::db()))->getAll(),
         ]);
-
     }
 
-    public function create():void {
+    public function create(): void
+    {
         $request = $this->app->request();
-        $libelle = $request->data['libelle'] ?? '';
+        $libelle = trim($request->data['libelle'] ?? '');
         $idCategorie = 1;
-        $PU = $request->data['PU'];
-        $img = $request->data['img'] ?? '';
+        $PU = filter_var($request->data['PU'] ?? '', FILTER_VALIDATE_FLOAT);
         $idEtat = 1;
         $description = $request->data['description'] ?? '';
+        $values = [
+            'libelle' => $libelle,
+            'PU' => $request->data['PU'] ?? '',
+            'idCategorie' => $request->data['idCategorie'] ?? '',
+            'idEtat' => $request->data['idEtat'] ?? '',
+        ];
 
         if ((new Produit(Flight::db()))->existsBy('libelle', $libelle)) {
-            $this->app->render('admin/produit-edit', [
-                'produit' => null,
-                'categories' => (new Categories(Flight::db()))->getAll(),
-                'etats' => (new Etat(Flight::db()))->getAll(),
-                'error' => 'Un produit avec ce nom existe déjà.',
-            ]);
-
+            $this->renderCreateForm($values, 'Un produit avec ce nom existe déjà.');
             return;
         }
 
-        if ($PU<0) {
-            $this->app->render('admin/produit-edit', [
-                'produit' => null,
-                'categories' => (new Categories(Flight::db()))->getAll(),
-                'etats' => (new Etat(Flight::db()))->getAll(),
-                'error' => 'Le prix doit être supérieur ou égal à zéro.',
-            ]);
+        if ($PU === false || $PU < 0) {
+            $this->renderCreateForm($values, 'Le prix doit être supérieur ou égal à zéro.');
+            return;
+        }
+
+        try {
+            $img = $this->storeUploadedImage() ?? self::DEFAULT_PRODUCT_IMAGE;
+        } catch (\InvalidArgumentException $exception) {
+            $this->renderCreateForm($values, $exception->getMessage());
             return;
         }
 
@@ -132,9 +144,7 @@ class ProduitController
             'idEtat' => $idEtat,
             'description' => $description
         ]);
-
         Flight::redirect('/produits/');
-
     }
 
     private function findProduct(int $id): ?array
@@ -157,6 +167,57 @@ class ProduitController
             'values' => $values,
             'error' => $error,
         ]);
+    }
+
+    private function renderCreateForm(array $values = [], ?string $error = null): void
+    {
+        $this->app->render('admin/produit-edit', [
+            'produit' => null,
+            'categories' => (new Categories(Flight::db()))->getAll(),
+            'etats' => (new Etat(Flight::db()))->getAll(),
+            'values' => $values,
+            'error' => $error,
+        ]);
+    }
+
+    private function storeUploadedImage(): ?string
+    {
+        $file = $_FILES['img'] ?? null;
+        if ($file === null || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+
+        if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+            throw new \InvalidArgumentException('Le téléversement de l’image a échoué.');
+        }
+
+        $temporaryPath = $file['tmp_name'] ?? '';
+        if (!is_uploaded_file($temporaryPath) || filesize($temporaryPath) > 5 * 1024 * 1024) {
+            throw new \InvalidArgumentException('L’image doit faire moins de 5 Mo.');
+        }
+
+        $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->file($temporaryPath);
+        $extensions = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+        if (!isset($extensions[$mimeType]) || getimagesize($temporaryPath) === false) {
+            throw new \InvalidArgumentException('Choisissez une image JPEG, PNG, GIF ou WebP valide.');
+        }
+
+        $directory = dirname(__DIR__, 2) . '/public/images/produits';
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            throw new \RuntimeException('Impossible de créer le dossier de stockage des images.');
+        }
+
+        $filename = 'p' . bin2hex(random_bytes(8)) . '.' . $extensions[$mimeType];
+        if (!move_uploaded_file($temporaryPath, $directory . '/' . $filename)) {
+            throw new \RuntimeException('Impossible d’enregistrer l’image du produit.');
+        }
+
+        return 'images/produits/' . $filename;
     }
 
     public function recherche(): void

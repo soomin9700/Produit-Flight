@@ -1,6 +1,7 @@
 <?php
 $isClient = (int) ($_SESSION['user']['idRole'] ?? 0) === 2;
 $retourUrl = $isClient ? '/client/produits' : '/produits';
+$imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/obj_14_1_1770711159.jpg';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -19,7 +20,7 @@ $retourUrl = $isClient ? '/client/produits' : '/produits';
             <section class="product-detail" aria-labelledby="product-title">
                 <img
                     class="product-detail-image"
-                    src="/images/objets/obj_14_1_1770711159.jpg"
+                    src="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>"
                     alt="<?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?>"
                 >
                 <div class="product-detail-info">
