@@ -85,6 +85,27 @@ class ProduitController
         Flight::redirect('/produits/' . $id);
     }
 
+    public function create ():void {
+        $request = $this->app->request();
+        $libelle = $request->data['libelle'] ?? '';
+        $idCategorie = 1;
+        $PU = $request->data['PU'];
+        $img = $request->data['img'] ?? '';
+        $idEtat = 1;
+        $description = $request->data['description'] ?? '';
+
+        $produitModel = new Produit((Flight::db()))->create([
+            'libelle' => $libelle,
+            'idCategorie' => $idCategorie,
+            'PU' => $PU,
+            'img' => $img,
+            'idEtat' => $idEtat,
+            'idDescription' => $description
+        ]);
+
+
+    }
+
     private function findProduct(int $id): ?array
     {
         $product = (new Produit(Flight::db()))->getByIdCpl($id);
