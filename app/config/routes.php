@@ -72,6 +72,13 @@ $router->group('', function(Router $router) use ($app) {
 		(new ProduitController($app))->update((int) $id);
 	});
 
+	$router->get('/recherche', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->recherche();
+	});
+
 
 	
 }, [ SecurityHeadersMiddleware::class ]);

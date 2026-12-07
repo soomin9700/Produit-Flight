@@ -20,7 +20,11 @@ class ProduitController
     public function index(): void
     {
         $products = (new Produit(Flight::db()))->getAllCpl();
-        $this->app->render('admin/home', ['produits' => $products]);
+        $this->app->render('admin/home', [
+            'produits' => $products,
+            'categories' => (new Categories(Flight::db()))->getAll(),
+            'etats' => (new Etat(Flight::db()))->getAll(),
+        ]);
     }
 
     public function show(int $id): void
@@ -100,6 +104,23 @@ class ProduitController
             'etats' => (new Etat(Flight::db()))->getAll(),
             'values' => $values,
             'error' => $error,
+        ]);
+    }
+
+    public function recherche(): void
+    {
+        $request = $this->app->request();
+        $searchTerm = trim($request->query['search'] ?? '');
+        $idCategorie = $request->query['idCategorie'] ?? null;
+        $idEtat = $request->query['idEtat'] ?? null;
+        $prixMin = $request->query['prixMin'] ?? null;
+        $prixMax = $request->query['prixMax'] ?? null;
+
+        $products = (new Produit(Flight::db()))->rechercheProduit($searchTerm, $idCategorie, $idEtat, $prixMin, $prixMax);
+        $this->app->render('admin/home', [
+            'produits' => $products,
+            'categories' => (new Categories(Flight::db()))->getAll(),
+            'etats' => (new Etat(Flight::db()))->getAll(),
         ]);
     }
 }
