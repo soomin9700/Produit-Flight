@@ -5,6 +5,7 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
+use app\controllers\ClientController;
 use app\controllers\ProduitController;
 use app\models\Users;
 use app\models\Categories;
@@ -27,11 +28,22 @@ function requireLogin() {
     return $_SESSION['user'];
 }
 
-function requireAdmin() {
+// function requireAdmin() {
+// 	if (session_status() === PHP_SESSION_NONE) {
+// 		session_start();
+// 	}
+// 	if (empty($_SESSION['user']) || $_SESSION['user']['idRole'] !== 1) {
+// 		Flight::redirect('/login');
+// 		return false;
+// 	}
+// 	return $_SESSION['user'];
+// }
+
+function requireRole($idRole) {
 	if (session_status() === PHP_SESSION_NONE) {
 		session_start();
 	}
-	if (empty($_SESSION['user']) || $_SESSION['user']['idRole'] !== 1) {
+	if (empty($_SESSION['user']) || $_SESSION['user']['idRole'] !== $idRole) {
 		Flight::redirect('/login');
 		return false;
 	}
@@ -65,15 +77,65 @@ $router->group('', function(Router $router) use ($app) {
 	});
 
 
+	$router->get('/client/produits', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->produits();
+	});
+
+	$router->get('/client/panier', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->panier();
+	});
+
+	$router->post('/client/panier/ajouter', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->ajouter();
+	});
+
+	$router->post('/client/panier/incrementer', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->incrementer();
+	});
+
+	$router->post('/client/panier/decrementer', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->decrementer();
+	});
+
+	$router->post('/client/panier/supprimer', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->supprimer();
+	});
+
+	$router->post('/client/panier/valider', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->valider();
+	});
+
+
 	$router->get('/produits/creer', function() use ($app) {
-		if (requireLogin() === false || requireAdmin() === false) {
+		if (requireLogin() === false || requireRole(1) === false) {
 			return;
 		}
 		(new ProduitController($app))->createForm();
 	});
 
 	$router->post('/produits/creer', function() use ($app) {
-		if (requireLogin() === false || requireAdmin() === false) {
+		if (requireLogin() === false || requireRole(1) === false) {
 			return;
 		}
 		(new ProduitController($app))->create();
@@ -81,7 +143,7 @@ $router->group('', function(Router $router) use ($app) {
 
 
 	$router->get('/produits/@id/modifier', function($id) use ($app) {
-		if (requireLogin() === false || requireAdmin() === false) {
+		if (requireLogin() === false || requireRole(1) === false) {
 			return;
 		}
 		(new ProduitController($app))->edit((int) $id);
