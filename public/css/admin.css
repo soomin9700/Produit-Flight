@@ -458,6 +458,45 @@ body {
     font-size: 13px;
 }
 
+.admin-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.admin-page-header .admin-eyebrow {
+    margin: 0;
+}
+
+.admin-logout-form {
+    margin: 12px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--admin-line);
+}
+
+.admin-logout-button {
+    width: 100%;
+    border: 0;
+    font-family: inherit;
+    text-align: left;
+    color: var(--admin-muted);
+    background: transparent;
+    cursor: pointer;
+}
+
+.admin-logout-button .admin-nav-marker {
+    background: #b64236;
+}
+
+.admin-logout-button:hover,
+.admin-logout-button:focus {
+    color: #842d25;
+    background: #fff0ed;
+}
+
 @media (max-width: 640px) {
     .admin-shell {
         grid-template-columns: 1fr;
@@ -478,6 +517,12 @@ body {
     }
 
     .admin-nav {
+        padding: 0;
+        border-top: 0;
+    }
+
+    .admin-logout-form {
+        margin: 0;
         padding: 0;
         border-top: 0;
     }

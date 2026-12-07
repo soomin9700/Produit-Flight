@@ -11,27 +11,20 @@
         <?php require __DIR__ . '/../inc/sidebar.php'; ?>
 
         <main class="admin-content" id="produits">
-            <p class="admin-eyebrow">CATALOGUE CLIENT</p>
-            <h1>Nos produits</h1>
+            <p class="admin-eyebrow">CATALOGUE</p>
 
-            <?php if (!empty($flash)): ?>
-                <p class="cart-message <?= $flash['type'] === 'error' ? 'cart-message-error' : 'cart-message-success' ?>" role="alert">
-                    <?= htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8') ?>
-                </p>
-            <?php endif; ?>
-
-            <form action="/client/produits" method="GET" class="admin-search-form" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+            <form action="/client/recherche" method="GET" class="admin-search-form" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
                 <input
                     type="text"
                     name="search"
                     placeholder="Rechercher un produit..."
-                    value="<?= htmlspecialchars((string) $filters['search'], ENT_QUOTES, 'UTF-8') ?>"
+                    value="<?= htmlspecialchars($_GET['search'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 >
 
                 <select name="idCategorie" aria-label="Filtrer par catégorie">
                     <option value="">Toutes les catégories</option>
                     <?php foreach ($categories as $categorie): ?>
-                        <option value="<?= (int) $categorie['id'] ?>" <?= (string) $filters['idCategorie'] === (string) $categorie['id'] ? 'selected' : '' ?>>
+                        <option value="<?= (int) $categorie['id'] ?>" <?= (string) ($_GET['idCategorie'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($categorie['libelle'], ENT_QUOTES, 'UTF-8') ?>
                         </option>
                     <?php endforeach; ?>
@@ -40,7 +33,7 @@
                 <select name="idEtat" aria-label="Filtrer par état">
                     <option value="">Tous les états</option>
                     <?php foreach ($etats as $etat): ?>
-                        <option value="<?= (int) $etat['id'] ?>" <?= (string) $filters['idEtat'] === (string) $etat['id'] ? 'selected' : '' ?>>
+                        <option value="<?= (int) $etat['id'] ?>" <?= (string) ($_GET['idEtat'] ?? '') === (string) $etat['id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($etat['libelle'], ENT_QUOTES, 'UTF-8') ?>
                         </option>
                     <?php endforeach; ?>
@@ -52,7 +45,7 @@
                     placeholder="Prix min"
                     step="0.01"
                     min="0"
-                    value="<?= htmlspecialchars((string) $filters['prixMin'], ENT_QUOTES, 'UTF-8') ?>"
+                    value="<?= htmlspecialchars($_GET['prixMin'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 >
 
                 <input
@@ -61,12 +54,18 @@
                     placeholder="Prix max"
                     step="0.01"
                     min="0"
-                    value="<?= htmlspecialchars((string) $filters['prixMax'], ENT_QUOTES, 'UTF-8') ?>"
+                    value="<?= htmlspecialchars($_GET['prixMax'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                 >
 
                 <button type="submit" class="admin-button admin-button-primary">Rechercher</button>
-                <a href="/client/produits" class="admin-button">Réinitialiser</a>
+                <a href="/client/recherche" class="admin-button">Réinitialiser</a>
             </form>
+
+            <?php if (!empty($flash)): ?>
+                <p class="cart-message <?= $flash['type'] === 'error' ? 'cart-message-error' : 'cart-message-success' ?>" role="alert">
+                    <?= htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8') ?>
+                </p>
+            <?php endif; ?>
 
             <?php if (!empty($produits)): ?>
                 <div class="admin-grid">
@@ -105,8 +104,9 @@
                     </span>
 
                     <?php
-                    $pageUrl = function (int $target) use ($filters): string {
-                        $params = $filters;
+                    $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/client/produits', PHP_URL_PATH) ?: '/client/produits';
+                    $pageUrl = function (int $target) use ($currentPath): string {
+                        $params = $_GET;
                         if ($target > 1) {
                             $params['page'] = $target;
                         } else {
@@ -115,7 +115,7 @@
 
                         $query = http_build_query($params);
 
-                        return '/client/produits' . ($query !== '' ? '?' . $query : '');
+                        return $currentPath . ($query !== '' ? '?' . $query : '');
                     };
                     ?>
 

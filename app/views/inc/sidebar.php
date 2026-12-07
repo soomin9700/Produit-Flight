@@ -33,5 +33,12 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
                 <?php endif; ?>
             </a>
         <?php endif; ?>
+
+        <form action="/logout" method="POST" class="admin-logout-form">
+            <button type="submit" class="admin-nav-link admin-logout-button">
+                <span class="admin-nav-marker" aria-hidden="true"></span>
+                <span>Déconnexion</span>
+            </button>
+        </form>
     </nav>
 </aside>

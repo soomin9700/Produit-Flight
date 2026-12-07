@@ -11,7 +11,10 @@
         <?php require __DIR__ . '/../inc/sidebar.php'; ?>
 
         <main class="admin-content" id="produits">
-            <p class="admin-eyebrow">CATALOGUE</p>
+            <div class="admin-page-header">
+                <p class="admin-eyebrow">CATALOGUE</p>
+                <a class="admin-button admin-button-primary" href="/produits/creer">Ajouter un produit</a>
+            </div>
 
             <form action="/recherche" method="GET" class="admin-search-form" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
                 <input
