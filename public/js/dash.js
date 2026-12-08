@@ -34,6 +34,47 @@ if (ctxDay) {
         }
     });
 }
+
+// StatVenteMois
+// const ctxVenteMois = document.getElementById('statVenteMoisChart');
+const ctxVenteMois = document.getElementById('statVenteMoisChart');
+
+if (ctxVenteMois) {
+    const mois = statVenteMois.map(item => item.mois);
+    const chiffreAffaire = statVenteMois.map(
+        item => Number(item.chiffre_affaires)
+    );
+
+    new Chart(ctxVenteMois, {
+        type: 'bar',
+
+        data: {
+            labels: mois,
+
+            datasets: [{
+                label: 'Chiffre d’affaires (Ar)',
+                data: chiffreAffaire,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgb(54, 162, 235)',
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+}
+
 // ==================================
 // GRAPHIQUE 1 : DIAGRAMME EN BATONS
 // ==================================

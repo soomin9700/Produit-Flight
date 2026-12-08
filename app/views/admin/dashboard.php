@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Chart.js</title>
+    <title>Dashboard</title>
 
     <!-- Importation de Chart.js (UMD local, expose la variable globale Chart) -->
     <script src="/js/chart.umd.min.js" nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>">
@@ -55,7 +55,7 @@
         <!-- GRAPHIQUE 1 : Ventes par mois -->
         <div class="graph">
             <h2>Chiffre d'affaires par mois</h2>
-            <canvas id="ventesChart"></canvas>
+            <canvas id="statVenteMoisChart"></canvas>
         </div>
 
         <!-- GRAPHIQUE 2 : Produits vendus -->
@@ -75,6 +75,10 @@
     <script nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>">
         const statDay = <?= json_encode(
             $statDay,
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+        ) ?>;
+        const statVenteMois = <?= json_encode(
+            $statVenteMois,
             JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
         ) ?>;
     </script>

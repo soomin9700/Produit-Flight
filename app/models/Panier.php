@@ -130,14 +130,25 @@ class Panier extends BaseModel
     }
 
     public function getStatVenteMois(){
-        $sql = "SELECT
-                strftime('%Y-%m', p.daty) AS mois,
-                SUM(pp.qte * pp.PU) AS chiffre_affaires
-            FROM Panier p
-            JOIN Panier_Produit pp ON pp.idPanier = p.id
-            WHERE p.daty >= date('now', 'start of month', '-4 months')
-            GROUP BY strftime('%Y-%m', p.daty)
-            ORDER BY mois ASC";
+        $sql = "WITH RECURSIVE Mois(date_mois) AS (
+                SELECT date('now', 'start of month', '-4 months')
+
+                UNION ALL
+
+                SELECT date(date_mois, '+1 month')
+                FROM Mois
+                WHERE date_mois < date('now', 'start of month')
+            )
+            SELECT
+                strftime('%Y-%m', Mois.date_mois) AS mois,
+                COALESCE(SUM(pp.qte * pp.PU), 0) AS chiffre_affaires
+            FROM Mois
+            LEFT JOIN Panier p
+                ON strftime('%Y-%m', p.daty) = strftime('%Y-%m', Mois.date_mois)
+            LEFT JOIN Panier_Produit pp
+                ON pp.idPanier = p.id
+            GROUP BY Mois.date_mois
+            ORDER BY Mois.date_mois ASC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();

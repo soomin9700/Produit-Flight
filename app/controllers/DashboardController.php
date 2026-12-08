@@ -22,11 +22,13 @@ class DashboardController {
     public function index(): void
     {
         $statDay = (new Panier(Flight::db()))->getStatDay();
+        $statVenteMois = (new Panier(Flight::db()))->getStatVenteMois();
         $nonce = $this->app->get('csp_nonce');
 
         $this->app->render('admin/dashboard', [
             'nonce' => $nonce,
-            'statDay' => $statDay
+            'statDay' => $statDay,
+            'statVenteMois' => $statVenteMois
         ]);
     }
 
