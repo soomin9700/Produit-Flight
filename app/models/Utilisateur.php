@@ -52,4 +52,20 @@ class Utilisateur extends BaseModel
         }
     }
 
+    public function getInfo($id): array {
+        $utilisateur = $this->getById($id);
+
+        if (empty($utilisateur)) {
+            return [];
+        }
+
+        $role = (new Role(Flight::db()))->getById($utilisateur['idRole']);
+
+        return [
+            'nom' => $utilisateur['nom'],
+            'email' => $utilisateur['email'],
+            'role' => $role
+        ];
+    }
+
 }
