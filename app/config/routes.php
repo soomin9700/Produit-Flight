@@ -207,6 +207,13 @@ $router->group('', function(Router $router) use ($app) {
 
 	});
 
+	$router->get('/info/@id', function() use ($app) {
+		if(requireLogin() === false) {
+			return;
+		}
+		(new ClientController($app))->VoirInfo();
+	});
+
 
 	
 }, [ SecurityHeadersMiddleware::class ]);
