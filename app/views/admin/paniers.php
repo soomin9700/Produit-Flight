@@ -12,9 +12,22 @@
 
         <main class="admin-content">
             <p class="admin-eyebrow">ADMINISTRATION / COMMANDES</p>
-            <h1>Commandes</h1>
+            <div class="admin-page-header">
+                <div>
+                    <h1>Commandes<?= (!empty($selectedClient) && !empty($selectedClient['nom'])) ? ' — ' . htmlspecialchars($selectedClient['nom'], ENT_QUOTES, 'UTF-8') : '' ?></h1>
+                    <?php if (!empty($selectedClient)): ?>
+                        <p>Panier(s) du client : <?= htmlspecialchars($selectedClient['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php endif; ?>
+                </div>
+                <?php if (!empty($selectedClient)): ?>
+                    <a class="admin-button" href="/admin/clients">Retour aux clients</a>
+                <?php endif; ?>
+            </div>
 
             <form action="/admin/paniers" method="GET" class="order-search-form">
+                <?php if (!empty($idUtilisateur)): ?>
+                    <input type="hidden" name="idUtilisateur" value="<?= (int) $idUtilisateur ?>">
+                <?php endif; ?>
                 <label class="order-search-field">
                     Du
                     <input type="date" name="date1" value="<?= htmlspecialchars($date1 ?? '', ENT_QUOTES, 'UTF-8') ?>">
@@ -24,7 +37,7 @@
                     <input type="date" name="date2" value="<?= htmlspecialchars($date2 ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </label>
                 <button type="submit" class="admin-button admin-button-primary">Rechercher</button>
-                <a class="admin-button" href="/admin/paniers">Réinitialiser</a>
+                <a class="admin-button" href="/admin/paniers<?= !empty($idUtilisateur) ? '?idUtilisateur=' . (int) $idUtilisateur : '' ?>">Réinitialiser</a>
             </form>
 
             <?php if (!empty($error)): ?>
