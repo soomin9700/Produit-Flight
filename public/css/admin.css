@@ -621,3 +621,19 @@ body {
         aspect-ratio: 4 / 3;
     }
 }
+/* Formulaire inline (suppression produit) */
+.product-delete-form {
+    margin: 0;
+}
+
+.admin-button-danger {
+    border-color: #b64236;
+    color: #ffffff;
+    background: #b64236;
+}
+
+.admin-button-danger:hover,
+.admin-button-danger:focus {
+    border-color: #8f332a;
+    background: #8f332a;
+}

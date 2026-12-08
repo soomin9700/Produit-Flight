@@ -185,10 +185,17 @@ $router->group('', function(Router $router) use ($app) {
 		(new ProduitController($app))->update((int) $id);
 	});
 
+	$router->post('/produits/@id/supprimer', function($id) use ($app) {
+		if (requireLogin() === false || requireRole(1) === false) {
+			return;
+		}
+		(new ProduitController($app))->supprimer((int) $id);
+	});
+
 	$router->get('/produits/@id', function($id) use ($app) {
-		// if (requireLogin() === false) {
-		// 	return;
-		// }
+		if (requireLogin() === false) {
+			return;
+		}
 		(new ProduitController($app))->show((int) $id);
 	});
 

@@ -147,6 +147,30 @@ class ProduitController
         Flight::redirect('/produits/');
     }
 
+    public function supprimer(int $id): void
+    {
+        $product = $this->findProduct($id);
+        if ($product === null) {
+            Flight::halt(404, 'Produit introuvable.');
+        }
+
+        $etats = (new Etat(Flight::db()))->getAll();
+        $idIndisponible = null;
+        foreach ($etats as $etat) {
+            if (mb_strtolower(trim((string) ($etat['libelle'] ?? ''))) === 'indisponible') {
+                $idIndisponible = (int) $etat['id'];
+                break;
+            }
+        }
+
+        if ($idIndisponible === null) {
+            Flight::halt(500, 'État "Indisponible" introuvable.');
+        }
+
+        (new Produit(Flight::db()))->update($id, ['idEtat' => $idIndisponible]);
+        Flight::redirect('/produits/' . $id);
+    }
+
     private function findProduct(int $id): ?array
     {
         $product = (new Produit(Flight::db()))->getByIdCpl($id);

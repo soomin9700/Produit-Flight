@@ -16,6 +16,7 @@ $retourUrl = $isVisiteur ? '/': $retourUrl;
     <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body>
+    <p>====================<?= $isAdmin ?></p>
     <div class="admin-shell">
         <?php require __DIR__ . '/../inc/sidebar.php'; ?>
 
@@ -51,6 +52,12 @@ $retourUrl = $isVisiteur ? '/': $retourUrl;
                     <div class="product-actions">
                         <?php if ($isAdmin): ?>
                             <a class="admin-button admin-button-primary" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
+                            <?php
+                            // $isIndisponible = mb_strtolower(trim((string) ($produit['etat_nom'] ?? ''))) === 'indisponible';
+                            // if (!$isIndisponible): ?>
+                                <form action="/produits/<?= (int) $produit['id'] ?>/supprimer" method="POST" class="product-delete-form" onsubmit="return confirm('Voulez-vous vraiment rendre ce produit indisponible ?');">
+                                    <button type="submit" class="admin-button admin-button-danger">Supprimer</button>
+                                </form>
                         <?php endif; ?>
                         <a class="admin-button" href="<?= $retourUrl ?>">Retour aux produits</a>
                     </div>
