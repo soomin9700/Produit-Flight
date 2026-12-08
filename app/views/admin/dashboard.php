@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard</title>
 
-    <!-- Importation de Chart.js (UMD local, expose la variable globale Chart) -->
     <script src="/js/chart.umd.min.js" nonce="<?= htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') ?>">
     </script>
 
@@ -52,23 +51,16 @@
             <canvas id="statDayChart"></canvas>
         </div>
 
-        <!-- GRAPHIQUE 1 : Ventes par mois -->
         <div class="graph">
             <h2>Chiffre d'affaires par mois</h2>
             <canvas id="statVenteMoisChart"></canvas>
         </div>
 
-        <!-- GRAPHIQUE 2 : Produits vendus -->
         <div class="graph">
             <h2>Quantité vendue produit</h2>
             <canvas id="prodStatChart"></canvas>
         </div>
 
-        <!-- GRAPHIQUE 3 : Répartition par catégorie
-        <div class="graph">
-            <h2>Ventes par catégorie</h2>
-            <canvas id="categoriesChart"></canvas>
-        </div> -->
 
     </div>
 
