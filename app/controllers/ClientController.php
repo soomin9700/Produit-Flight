@@ -24,6 +24,7 @@ class ClientController
         $this->app = $app;
     }
 
+
     /**
      * liste filtrée et paginée des produits pour les clients.
      * Utilise exactement la même méthode de recherche que l'admin.
@@ -329,4 +330,5 @@ class ClientController
 
         return $return;
     }
+
 }

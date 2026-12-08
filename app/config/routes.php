@@ -6,9 +6,11 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
+use app\controllers\AdminClientController;
 use app\controllers\ClientController;
 use app\controllers\CommandeController;
 use app\controllers\ProduitController;
+use app\controllers\ProfileController;
 use app\models\Users;
 use app\models\Categories;
 use app\models\Objets;
@@ -45,7 +47,10 @@ function requireRole($idRole) {
 	if (session_status() === PHP_SESSION_NONE) {
 		session_start();
 	}
-	if (empty($_SESSION['user']) || $_SESSION['user']['idRole'] !== $idRole) {
+	if (
+		empty($_SESSION['user']) ||
+		!in_array((int) $_SESSION['user']['idRole'], array_map('intval', (array) $idRole), true)
+	) {
 		Flight::redirect('/login');
 		return false;
 	}
@@ -86,7 +91,7 @@ $router->group('', function(Router $router) use ($app) {
 
 
 	$router->get('/client/produits', function() use ($app) {
-		if (requireRole(1) === true) {
+		if (!requireRole(2)) {
 			return;
 		}
 		(new ClientController($app))->recherche();
@@ -104,6 +109,13 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new ClientController($app))->panier();
+	});
+
+	$router->get('/admin/clients', function() use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new AdminClientController($app))->index();
 	});
 
 	$router->get('/admin/paniers', function() use ($app) {
@@ -172,14 +184,14 @@ $router->group('', function(Router $router) use ($app) {
 
 
 	$router->get('/produits/@id/modifier', function($id) use ($app) {
-		if (requireLogin() === false || requireRole(1) === false) {
+		if (requireLogin() === false || requireRole([1, 3]) === false) {
 			return;
 		}
 		(new ProduitController($app))->edit((int) $id);
 	});
 
 	$router->post('/produits/@id/modifier', function($id) use ($app) {
-		if (requireLogin() === false) {
+		if (requireLogin() === false || requireRole([1, 3]) === false) {
 			return;
 		}
 		(new ProduitController($app))->update((int) $id);
@@ -212,6 +224,41 @@ $router->group('', function(Router $router) use ($app) {
 		}
 		(new DashboardController($app))->index();
 
+	});
+
+	$router->get('/dashboard/commandes', function() use ($app) {
+		if (requireLogin() === false || requireRole(1) === false) {
+			return;
+		}
+		(new DashboardController($app))->ordersToday();
+	});
+
+	$router->get('/statistiques', function() use ($app) {
+		if (requireLogin() === false || requireRole([1, 3]) === false) {
+			return;
+		}
+		(new DashboardController($app))->stats();
+	});
+
+	$router->get('/profile', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->show();
+	});
+
+	$router->post('/profile', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->update();
+	});
+
+	$router->post('/profile/password', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->changePassword();
 	});
 
 
