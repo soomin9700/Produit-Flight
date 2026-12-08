@@ -101,4 +101,30 @@ class Utilisateur extends BaseModel
         return true;
     }
 
+    public function getClients(): array
+    {
+        $query = 'SELECT u.id, u.nom, u.email, COUNT(p.id) AS nombre_paniers
+            FROM Utilisateur u
+            LEFT JOIN Panier p ON p.idUtilisateur = u.id
+            WHERE u.idRole = 2
+            GROUP BY u.id, u.nom, u.email
+            ORDER BY u.nom ASC';
+        $stmt = $this->db->prepare($query);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getClientById(int $id): array
+    {
+        $query = 'SELECT u.id, u.nom, u.email
+            FROM Utilisateur u
+            WHERE u.id = :id AND u.idRole = 2
+            LIMIT 1';
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    }
+
 }
