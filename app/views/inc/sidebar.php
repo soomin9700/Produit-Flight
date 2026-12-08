@@ -8,8 +8,9 @@ $isProduitsPage = $isClient
     ? strpos($currentPath, '/client/produits') === 0
     : (strpos($currentPath, '/produits') === 0 || $currentPath === '/recherche');
 $isPanierPage = strpos($currentPath, '/client/panier') === 0;
+$isDashboardPage = strpos($currentPath, '/dashboard') === 0;
+$isStatsPage = $currentPath === '/statistiques';
 $panierCount = 0;
-
 if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_temp'])) {
     foreach ($_SESSION['panier_temp'] as $item) {
         $panierCount += max(0, (int) ($item['qte'] ?? 0));
@@ -26,9 +27,20 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
         </a>
 
         <?php if ($role === 1): ?>
+            <a class="admin-nav-link" href="/dashboard" <?= $isDashboardPage ? 'aria-current="page"' : '' ?>>
+                <span class="admin-nav-marker" aria-hidden="true"></span>
+                <span>Tableau de bord</span>
+            </a>
             <a class="admin-nav-link" href="/admin/paniers" <?= $isCommandesPage ? 'aria-current="page"' : '' ?>>
                 <span class="admin-nav-marker" aria-hidden="true"></span>
                 <span>Commandes</span>
+            </a>
+        <?php endif; ?>
+
+        <?php if ($role === 1 || $role === 3): ?>
+            <a class="admin-nav-link" href="/statistiques" <?= $isStatsPage ? 'aria-current="page"' : '' ?>>
+                <span class="admin-nav-marker" aria-hidden="true"></span>
+                <span>Statistiques</span>
             </a>
         <?php endif; ?>
 
@@ -41,6 +53,11 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
                 <?php endif; ?>
             </a>
         <?php endif; ?>
+
+        <a class="admin-nav-link" href="/profile" >
+            <span class="admin-nav-marker" aria-hidden="true"></span>
+            <span>Mon profil</span>
+        </a>
 
         <form action="/logout" method="POST" class="admin-logout-form">
             <button type="submit" class="admin-nav-link admin-logout-button">

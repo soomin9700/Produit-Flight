@@ -1,11 +1,13 @@
 <?php
-$isClient = (int) ($_SESSION['user']['idRole'] ?? 0) === 2;
-$retourUrl = $isClient ? '/client/produits' : '/produits';
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/obj_14_1_1770711159.jpg';
-$isAdmin = (int) ($_SESSION['user']['idRole'] ?? 0) === 1;
-$retourUrl = $isAdmin ? '/produits' : '/client/produits';
+$canManageProducts = in_array((int) ($_SESSION['user']['idRole'] ?? 0), [1, 3], true);
 $isVisiteur = !isset($_SESSION['user']);
-$retourUrl = $isVisiteur ? '/': $retourUrl;
+$retourUrl = $isVisiteur ? '/' : ($canManageProducts ? '/produits' : '/client/produits');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -49,11 +51,13 @@ $retourUrl = $isVisiteur ? '/': $retourUrl;
                         </div>
                     </dl>
                     <div class="product-actions">
-                        <?php if ($isAdmin): ?>
+                        <?php if ($canManageProducts): ?>
                             <a class="admin-button admin-button-primary" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
                         <?php endif; ?>
                         <a class="admin-button" href="<?= $retourUrl ?>">Retour aux produits</a>
                     </div>
+
+
                 </div>
             </section>
         </main>

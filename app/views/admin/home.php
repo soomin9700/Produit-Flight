@@ -1,3 +1,4 @@
+<?php $canCreateProduct = (int) ($_SESSION['user']['idRole'] ?? 0) === 1; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -13,7 +14,9 @@
         <main class="admin-content" id="produits">
             <div class="admin-page-header">
                 <p class="admin-eyebrow">CATALOGUE</p>
-                <a class="admin-button admin-button-primary" href="/produits/creer">Ajouter un produit</a>
+                <?php if ($canCreateProduct): ?>
+                    <a class="admin-button admin-button-primary" href="/produits/creer">Ajouter un produit</a>
+                <?php endif; ?>
             </div>
 
             <form action="/recherche" method="GET" class="admin-search-form" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">

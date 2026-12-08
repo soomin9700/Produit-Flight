@@ -52,4 +52,53 @@ class Utilisateur extends BaseModel
         }
     }
 
+    public function getProfile(int $id): array
+    {
+        $query = 'SELECT Utilisateur.id, Utilisateur.nom, Utilisateur.email, Role.libelle AS role
+            FROM Utilisateur
+            LEFT JOIN Role ON Role.id = Utilisateur.idRole
+            WHERE Utilisateur.id = :id';
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    }
+
+    public function emailExistsForOtherUser(string $email, int $userId): bool
+    {
+        $query = 'SELECT 1 FROM Utilisateur WHERE email = :email AND id != :id LIMIT 1';
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['email' => $email, 'id' => $userId]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    public function updateProfile(int $id, string $name, string $email): void
+    {
+        $query = 'UPDATE Utilisateur SET nom = :nom, email = :email WHERE id = :id';
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['nom' => $name, 'email' => $email, 'id' => $id]);
+    }
+
+    public function changePassword(int $id, string $currentPassword, string $newPassword): bool
+    {
+        $query = 'SELECT motDePasse FROM Utilisateur WHERE id = :id';
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['id' => $id]);
+        $passwordHash = $stmt->fetchColumn();
+
+        if (!is_string($passwordHash) || !password_verify($currentPassword, $passwordHash)) {
+            return false;
+        }
+
+        $query = 'UPDATE Utilisateur SET motDePasse = :password WHERE id = :id';
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([
+            'password' => password_hash($newPassword, PASSWORD_DEFAULT),
+            'id' => $id,
+        ]);
+
+        return true;
+    }
+
 }
