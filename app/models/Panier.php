@@ -105,6 +105,102 @@ class Panier extends BaseModel
         return (int) $stmt->fetchColumn();
     }
 
+    public function getDashboardKpis(?string $date1, ?string $date2, string $client = ''): array
+    {
+        list($where, $params) = $this->buildDashboardFilters($date1, $date2, $client);
+        $sql = "SELECT
+                    COUNT(*) AS nombre_commandes,
+                    COALESCE(SUM(commandes.chiffre_affaires), 0) AS chiffre_affaires,
+                    COALESCE(AVG(commandes.chiffre_affaires), 0) AS panier_moyen,
+                    COALESCE(SUM(commandes.quantite_vendue), 0) AS quantite_vendue
+                FROM (
+                    SELECT
+                        p.id,
+                        COALESCE(SUM(pp.qte * pp.PU), 0) AS chiffre_affaires,
+                        COALESCE(SUM(pp.qte), 0) AS quantite_vendue
+                    FROM Panier p
+                    JOIN Utilisateur u ON p.idUtilisateur = u.id
+                    LEFT JOIN Panier_Produit pp ON pp.idPanier = p.id
+                    WHERE {$where}
+                    GROUP BY p.id
+                ) AS commandes";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetch() ?: [
+            'nombre_commandes' => 0,
+            'chiffre_affaires' => 0,
+            'panier_moyen' => 0,
+            'quantite_vendue' => 0,
+        ];
+    }
+
+    public function rechercheDashboard(
+        ?string $date1,
+        ?string $date2,
+        string $client = '',
+        int $limit = 0,
+        int $offset = 0
+    ): array {
+        list($where, $params) = $this->buildDashboardFilters($date1, $date2, $client);
+        $sql = "SELECT
+                    p.id,
+                    p.daty,
+                    u.nom AS utilisateur_nom,
+                    COALESCE(SUM(pp.qte * pp.PU), 0) AS chiffre_affaires,
+                    COALESCE(SUM(pp.qte), 0) AS quantite_vendue
+                FROM Panier p
+                JOIN Utilisateur u ON p.idUtilisateur = u.id
+                LEFT JOIN Panier_Produit pp ON pp.idPanier = p.id
+                WHERE {$where}
+                GROUP BY p.id, p.daty, u.nom
+                ORDER BY p.daty DESC, p.id DESC";
+        if ($limit > 0) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            $params[] = $limit;
+            $params[] = max(0, $offset);
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll();
+    }
+
+    public function countDashboard(?string $date1, ?string $date2, string $client = ''): int
+    {
+        list($where, $params) = $this->buildDashboardFilters($date1, $date2, $client);
+        $sql = "SELECT COUNT(*)
+                FROM Panier p
+                JOIN Utilisateur u ON p.idUtilisateur = u.id
+                WHERE {$where}";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    private function buildDashboardFilters(?string $date1, ?string $date2, string $client): array
+    {
+        $where = '1 = 1';
+        $params = [];
+
+        if ($date1 !== null) {
+            $where .= ' AND p.daty >= ?';
+            $params[] = $date1 . ' 00:00:00';
+        }
+        if ($date2 !== null) {
+            $where .= ' AND p.daty <= ?';
+            $params[] = $date2 . ' 23:59:59';
+        }
+        if ($client !== '') {
+            $where .= ' AND u.nom LIKE ?';
+            $params[] = '%' . $client . '%';
+        }
+
+        return [$where, $params];
+    }
+
     public function getStatDay(){
         $sql = "WITH Jours(numero, jour) AS (
                 VALUES

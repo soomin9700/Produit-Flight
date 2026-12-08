@@ -290,6 +290,77 @@ body {
     background: #fff0ed;
 }
 
+.form-success {
+    padding: 12px 14px;
+    border-left: 3px solid var(--admin-accent);
+    color: var(--admin-accent);
+    background: var(--admin-accent-soft);
+}
+
+.profile-section {
+    max-width: 720px;
+    margin-top: 32px;
+    padding: 24px;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+}
+
+.profile-section h2 {
+    margin-top: 0;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+}
+
+.kpi-card {
+    padding: 20px;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+    border-radius: 8px;
+}
+
+.kpi-card h2 {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kpi-card p {
+    margin: 12px 0 0;
+    color: var(--admin-accent);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.dashboard-orders-header {
+    margin-top: 36px;
+}
+
+.dashboard-orders-header h2 {
+    margin: 0;
+}
+
+.statistics-content {
+    max-width: 1120px;
+}
+
+.statistics-graph {
+    margin-top: 24px;
+    padding: 20px;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+    border-radius: 8px;
+}
+
+.statistics-graph canvas {
+    max-height: 350px;
+}
+
 .card-detail {
     display: flex;
     flex-direction: column;
