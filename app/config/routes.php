@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\DashboardController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -196,6 +197,14 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new ProduitController($app))->recherche();
+	});
+
+	$router->get('/dashboard', function() use ($app) {
+		if (requireLogin() === false || requireRole(1) === false) {
+			return;
+		}
+		(new DashboardController($app))->index();
+
 	});
 
 
