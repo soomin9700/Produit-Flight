@@ -1,30 +1,251 @@
 <?php
 
-/**
- * Application routes.
- *
- * @var \flight\net\Router $router
- * @var \flight\Engine<object> $app
- * @var \App\Utils\Config $config
- */
-
-use App\Controller\HomeController;
-use App\Controller\PostController;
-use App\Middleware\SecurityHeadersMiddleware;
-use App\Utils\DatabaseFactory;
+use app\controllers\ApiExampleController;
+use app\controllers\DashboardController;
+use app\middlewares\SecurityHeadersMiddleware;
+use flight\Engine;
 use flight\net\Router;
+use app\controllers\Authentification;
+use app\controllers\ClientController;
+use app\controllers\CommandeController;
+use app\controllers\ProduitController;
+use app\controllers\ProfileController;
+use app\models\Users;
+use app\models\Categories;
+use app\models\Objets;
+use app\models\Echanges;
+use app\models\Notifications;
+use app\models\Photos;
 
-$router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
+// Helper : vérifier si l'utilisateur est connecté, sinon rediriger
+function requireLogin() {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
     }
-}, [SecurityHeadersMiddleware::class]);
+    if (empty($_SESSION['user'])) {
+        Flight::redirect('/login');
+        return false;
+    }
+    return $_SESSION['user'];
+}
+
+// function requireAdmin() {
+// 	if (session_status() === PHP_SESSION_NONE) {
+// 		session_start();
+// 	}
+// 	if (empty($_SESSION['user']) || $_SESSION['user']['idRole'] !== 1) {
+// 		Flight::redirect('/login');
+// 		return false;
+// 	}
+// 	return $_SESSION['user'];
+// }
+
+function requireRole($idRole) {
+	if (session_status() === PHP_SESSION_NONE) {
+		session_start();
+	}
+	if (
+		empty($_SESSION['user']) ||
+		!in_array((int) $_SESSION['user']['idRole'], array_map('intval', (array) $idRole), true)
+	) {
+		Flight::redirect('/login');
+		return false;
+	}
+	return $_SESSION['user'];
+}
+
+
+
+$router->group('', function(Router $router) use ($app) {
+
+	$router->get('/', function() use ($app) {
+		// $auth = new Authentification($app);
+		// $auth->index();
+		(new ClientController($app))->recherche();
+	});
+
+	$router->get('/login', function() use ($app) {
+		$auth = new Authentification($app);
+		$auth->index();
+	});
+
+	$router->post('/login', function() use ($app) {
+		$auth = new Authentification($app);
+		$auth->login();
+	});
+
+	$router->post('/logout', function() use ($app) {
+		$auth = new Authentification($app);
+		$auth->logout();
+	});
+
+	$router->get('/produits', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->index();
+	});
+
+
+	$router->get('/client/produits', function() use ($app) {
+		if (!requireRole(2)) {
+			return;
+		}
+		(new ClientController($app))->recherche();
+	});
+
+	$router->get('/client/recherche', function() use ($app) {
+		// if (requireRole(1) === false ) {
+		// 	return;
+		// }
+		(new ClientController($app))->recherche();
+	});
+
+	$router->get('/client/panier', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->panier();
+	});
+
+	$router->get('/admin/paniers', function() use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->index();
+	});
+
+	$router->get('/admin/paniers/@id', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->show((int) $id);
+	});
+
+	$router->post('/client/panier/ajouter', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->ajouter();
+	});
+
+	$router->post('/client/panier/incrementer', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->incrementer();
+	});
+
+	$router->post('/client/panier/decrementer', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->decrementer();
+	});
+
+	$router->post('/client/panier/supprimer', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->supprimer();
+	});
+
+	$router->post('/client/panier/valider', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new ClientController($app))->valider();
+	});
+
+
+	$router->get('/produits/creer', function() use ($app) {
+		if (requireLogin() === false || requireRole(1) === false) {
+			return;
+		}
+		(new ProduitController($app))->createForm();
+	});
+
+	$router->post('/produits/creer', function() use ($app) {
+		if (requireLogin() === false || requireRole(1) === false) {
+			return;
+		}
+		(new ProduitController($app))->create();
+	});
+
+
+	$router->get('/produits/@id/modifier', function($id) use ($app) {
+		if (requireLogin() === false || requireRole([1, 3]) === false) {
+			return;
+		}
+		(new ProduitController($app))->edit((int) $id);
+	});
+
+	$router->post('/produits/@id/modifier', function($id) use ($app) {
+		if (requireLogin() === false || requireRole([1, 3]) === false) {
+			return;
+		}
+		(new ProduitController($app))->update((int) $id);
+	});
+
+	$router->get('/produits/@id', function($id) use ($app) {
+		// if (requireLogin() === false) {
+		// 	return;
+		// }
+		(new ProduitController($app))->show((int) $id);
+	});
+
+	$router->get('/recherche', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProduitController($app))->recherche();
+	});
+
+	$router->get('/dashboard', function() use ($app) {
+		if (requireLogin() === false || requireRole(1) === false) {
+			return;
+		}
+		(new DashboardController($app))->index();
+
+	});
+
+	$router->get('/dashboard/commandes', function() use ($app) {
+		if (requireLogin() === false || requireRole(1) === false) {
+			return;
+		}
+		(new DashboardController($app))->ordersToday();
+	});
+
+	$router->get('/statistiques', function() use ($app) {
+		if (requireLogin() === false || requireRole([1, 3]) === false) {
+			return;
+		}
+		(new DashboardController($app))->stats();
+	});
+
+	$router->get('/profile', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->show();
+	});
+
+	$router->post('/profile', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->update();
+	});
+
+	$router->post('/profile/password', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->changePassword();
+	});
+
+
+	
+}, [ SecurityHeadersMiddleware::class ]);

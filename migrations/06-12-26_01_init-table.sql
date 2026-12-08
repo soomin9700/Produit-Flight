@@ -1,4 +1,3 @@
-
 PRAGMA foreign_keys = ON;
 
 -- 1. ROLE
@@ -30,7 +29,7 @@ CREATE TABLE IF NOT EXISTS etat (
 );
 
 -- 4. PRODUIT
-CREATE TABLE IF NOT EXISTS Produit (
+CREATE TABLE IF NOT EXISTS Produit_new (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL,
     idCategorie INTEGER NOT NULL,
@@ -73,4 +72,3 @@ CREATE TABLE IF NOT EXISTS Historique (
 
     FOREIGN KEY (idProduit) REFERENCES Produit(id)
 );
-

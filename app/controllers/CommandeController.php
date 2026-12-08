@@ -1,0 +1,83 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\Categories;
+use app\models\Etat;
+use app\models\Produit;
+use flight\Engine;
+use app\models\Panier;
+use app\models\PanierProduit;
+use Flight;
+
+class CommandeController
+{
+    private const PAGE_SIZE = 10;
+
+    protected Engine $app;
+
+    public function __construct(Engine $app)
+    {
+        $this->app = $app;
+    }
+
+    public function index(): void
+    {
+        $request = $this->app->request();
+        $date1 = trim($request->query['date1'] ?? '');
+        $date2 = trim($request->query['date2'] ?? '');
+        $error = null;
+
+        if (
+            ($date1 !== '' && !$this->isValidDate($date1)) ||
+            ($date2 !== '' && !$this->isValidDate($date2))
+        ) {
+            $error = 'Veuillez saisir des dates valides.';
+        } elseif ($date1 !== '' && $date2 !== '' && $date1 > $date2) {
+            $error = 'La date de début doit précéder ou être égale à la date de fin.';
+        }
+
+        $panierModel = new Panier(Flight::db());
+        $dateDebut = $date1 !== '' ? $date1 : null;
+        $dateFin = $date2 !== '' ? $date2 : null;
+        $total = $error === null
+            ? $panierModel->countRecherche($dateDebut, $dateFin)
+            : 0;
+        $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
+        $page = max(1, filter_var($request->query['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1);
+        $page = min($page, $pages);
+        $paniers = $error === null
+            ? $panierModel->recherche($dateDebut, $dateFin, null, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE)
+            : [];
+
+        $this->app->render('admin/paniers', [
+            'paniers' => $paniers,
+            'date1' => $date1,
+            'date2' => $date2,
+            'error' => $error,
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+        ]);
+    }
+
+    public function show(int $id): void
+    {
+        $panier = (new Panier(Flight::db()))->getByIdCpl($id);
+        if (empty($panier)) {
+            Flight::halt(404, 'Panier introuvable.');
+        }
+
+        $produits = (new PanierProduit(Flight::db()))->getByPanierId($id);
+        $this->app->render('admin/panier-detail', [
+            'panier' => $panier,
+            'produits' => $produits,
+        ]);
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        return $parsed !== false && $parsed->format('Y-m-d') === $date;
+    }
+}

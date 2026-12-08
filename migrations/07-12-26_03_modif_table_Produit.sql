@@ -1,0 +1,3 @@
+ALTER TABLE Produit
+add COLUMN idEtat INTEGER
+

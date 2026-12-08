@@ -1,0 +1,2 @@
+ALTER TABLE Produit
+ADD COLUMN img VARCHAR(50);

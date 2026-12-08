@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commandes - Vente</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="admin-shell">
+        <?php require __DIR__ . '/../inc/sidebar.php'; ?>
+
+        <main class="admin-content">
+            <p class="admin-eyebrow">ADMINISTRATION / COMMANDES</p>
+            <h1>Commandes</h1>
+
+            <form action="/admin/paniers" method="GET" class="order-search-form">
+                <label class="order-search-field">
+                    Du
+                    <input type="date" name="date1" value="<?= htmlspecialchars($date1 ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                </label>
+                <label class="order-search-field">
+                    Au
+                    <input type="date" name="date2" value="<?= htmlspecialchars($date2 ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                </label>
+                <button type="submit" class="admin-button admin-button-primary">Rechercher</button>
+                <a class="admin-button" href="/admin/paniers">Réinitialiser</a>
+            </form>
+
+            <?php if (!empty($error)): ?>
+                <p class="form-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
+
+            <?php if (empty($paniers)): ?>
+                <p>Aucun panier trouvé pour cette période.</p>
+            <?php else: ?>
+                <div class="cart-table-wrapper">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">N° panier</th>
+                                <th scope="col">Client</th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Détail</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($paniers as $panier): ?>
+                                <tr>
+                                    <td>#<?= (int) $panier['id'] ?></td>
+                                    <td><?= htmlspecialchars($panier['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= htmlspecialchars($panier['daty'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td>
+                                        <a class="admin-button admin-button-primary" href="/admin/paniers/<?= (int) $panier['id'] ?>">
+                                            Voir les produits
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav class="pagination" aria-label="Pagination des commandes">
+                    <span class="pagination-info">
+                        Page <?= (int) $page ?> sur <?= (int) $pages ?> — <?= (int) $total ?> commande<?= $total > 1 ? 's' : '' ?>
+                    </span>
+
+                    <?php
+                    $pageUrl = function (int $target): string {
+                        $params = $_GET;
+                        if ($target > 1) {
+                            $params['page'] = $target;
+                        } else {
+                            unset($params['page']);
+                        }
+
+                        $query = http_build_query($params);
+                        return '/admin/paniers' . ($query !== '' ? '?' . $query : '');
+                    };
+                    ?>
+
+                    <?php if ($page > 1): ?>
+                        <a class="admin-button" href="<?= htmlspecialchars($pageUrl($page - 1), ENT_QUOTES, 'UTF-8') ?>">Précédent</a>
+                    <?php endif; ?>
+
+                    <?php if ($page < $pages): ?>
+                        <a class="admin-button" href="<?= htmlspecialchars($pageUrl($page + 1), ENT_QUOTES, 'UTF-8') ?>">Suivant</a>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
+        </main>
+    </div>
+</body>
+</html>
