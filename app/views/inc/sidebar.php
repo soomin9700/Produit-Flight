@@ -9,6 +9,7 @@ $isProduitsPage = $isClient
     : (strpos($currentPath, '/produits') === 0 || $currentPath === '/recherche');
 $isPanierPage = strpos($currentPath, '/client/panier') === 0;
 $panierCount = 0;
+$id = (int) ($_SESSION['user']['id'] ?? 0);
 
 if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_temp'])) {
     foreach ($_SESSION['panier_temp'] as $item) {
@@ -41,6 +42,11 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
                 <?php endif; ?>
             </a>
         <?php endif; ?>
+
+        <a class="admin-nav-link" href="/info/<?= $id ?>" >
+            <span class="admin-nav-marker" aria-hidden="true"></span>
+            <span>Mon profil</span>
+        </a>
 
         <form action="/logout" method="POST" class="admin-logout-form">
             <button type="submit" class="admin-nav-link admin-logout-button">
