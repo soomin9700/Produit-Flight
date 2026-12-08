@@ -106,20 +106,24 @@ class Panier extends BaseModel
     }
 
     public function getStatDay(){
-        $sql = "SELECT
-            CASE strftime('%w', daty)
-                WHEN '0' THEN 'Dimanche'
-                WHEN '1' THEN 'Lundi'
-                WHEN '2' THEN 'Mardi'
-                WHEN '3' THEN 'Mercredi'
-                WHEN '4' THEN 'Jeudi'
-                WHEN '5' THEN 'Vendredi'
-                WHEN '6' THEN 'Samedi'
-            END AS jour,
-            COUNT(*) AS nombre_panier
-        FROM Panier
-        GROUP BY strftime('%w', daty)
-        ORDER BY strftime('%w', daty)";
+        $sql = "WITH Jours(numero, jour) AS (
+                VALUES
+                    (0, 'Dimanche'),
+                    (1, 'Lundi'),
+                    (2, 'Mardi'),
+                    (3, 'Mercredi'),
+                    (4, 'Jeudi'),
+                    (5, 'Vendredi'),
+                    (6, 'Samedi')
+            )
+            SELECT
+                Jours.jour,
+                COUNT(Panier.id) AS nombre_panier
+            FROM Jours
+            LEFT JOIN Panier
+                ON CAST(strftime('%w', Panier.daty) AS INTEGER) = Jours.numero
+            GROUP BY Jours.numero, Jours.jour
+            ORDER BY Jours.numero";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
