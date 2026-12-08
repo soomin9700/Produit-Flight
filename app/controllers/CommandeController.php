@@ -26,6 +26,8 @@ class CommandeController
         $request = $this->app->request();
         $date1 = trim($request->query['date1'] ?? '');
         $date2 = trim($request->query['date2'] ?? '');
+        $idUtilisateur = filter_var($request->query['idUtilisateur'] ?? null, FILTER_VALIDATE_INT);
+        $idUtilisateur = ($idUtilisateur !== false && $idUtilisateur > 0) ? $idUtilisateur : null;
         $error = null;
 
         if (
@@ -41,14 +43,19 @@ class CommandeController
         $dateDebut = $date1 !== '' ? $date1 : null;
         $dateFin = $date2 !== '' ? $date2 : null;
         $total = $error === null
-            ? $panierModel->countRecherche($dateDebut, $dateFin)
+            ? $panierModel->countRecherche($dateDebut, $dateFin, $idUtilisateur)
             : 0;
         $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = max(1, filter_var($request->query['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1);
         $page = min($page, $pages);
         $paniers = $error === null
-            ? $panierModel->recherche($dateDebut, $dateFin, null, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE)
+            ? $panierModel->recherche($dateDebut, $dateFin, $idUtilisateur, self::PAGE_SIZE, ($page - 1) * self::PAGE_SIZE)
             : [];
+
+        $selectedClient = null;
+        if ($idUtilisateur !== null) {
+            $selectedClient = (new \app\models\Utilisateur(Flight::db()))->getClientById($idUtilisateur);
+        }
 
         $this->app->render('admin/paniers', [
             'paniers' => $paniers,
@@ -58,6 +65,8 @@ class CommandeController
             'page' => $page,
             'pages' => $pages,
             'total' => $total,
+            'idUtilisateur' => $idUtilisateur,
+            'selectedClient' => $selectedClient,
         ]);
     }
 

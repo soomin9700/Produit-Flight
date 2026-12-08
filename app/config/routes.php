@@ -6,6 +6,7 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
+use app\controllers\AdminClientController;
 use app\controllers\ClientController;
 use app\controllers\CommandeController;
 use app\controllers\ProduitController;
@@ -108,6 +109,13 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new ClientController($app))->panier();
+	});
+
+	$router->get('/admin/clients', function() use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new AdminClientController($app))->index();
 	});
 
 	$router->get('/admin/paniers', function() use ($app) {
