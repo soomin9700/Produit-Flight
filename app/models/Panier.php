@@ -157,11 +157,12 @@ class Panier extends BaseModel
     public function getProdStat(){
         $sql = "SELECT
                 pr.libelle AS produit,
-                SUM(pp.qte) AS quantite_vendue
-            FROM Panier_Produit pp
-            JOIN Produit pr ON pp.idProduit = pr.id
-            GROUP BY pp.idProduit
-            ORDER BY quantite_vendue DESC";
+                COALESCE(SUM(pp.qte), 0) AS quantite_vendue
+            FROM Produit pr
+            LEFT JOIN Panier_Produit pp
+                ON pp.idProduit = pr.id
+            GROUP BY pr.id, pr.libelle
+            ORDER BY quantite_vendue DESC;";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();

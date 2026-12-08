@@ -60,15 +60,15 @@
 
         <!-- GRAPHIQUE 2 : Produits vendus -->
         <div class="graph">
-            <h2>Quantité vendue par produit</h2>
-            <canvas id="produitsChart"></canvas>
+            <h2>Quantité vendue produit</h2>
+            <canvas id="prodStatChart"></canvas>
         </div>
 
-        <!-- GRAPHIQUE 3 : Répartition par catégorie -->
+        <!-- GRAPHIQUE 3 : Répartition par catégorie
         <div class="graph">
             <h2>Ventes par catégorie</h2>
             <canvas id="categoriesChart"></canvas>
-        </div>
+        </div> -->
 
     </div>
 
@@ -79,6 +79,11 @@
         ) ?>;
         const statVenteMois = <?= json_encode(
             $statVenteMois,
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+        ) ?>;
+
+        const prodStat = <?= json_encode(
+            $prodStat,
             JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
         ) ?>;
     </script>
