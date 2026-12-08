@@ -7,6 +7,7 @@ use app\models\Etat;
 use app\models\Panier;
 use app\models\PanierProduit;
 use app\models\Produit;
+use app\models\Utilisateur;
 use Flight;
 use flight\Engine;
 use Throwable;
@@ -23,6 +24,7 @@ class ClientController
     {
         $this->app = $app;
     }
+
 
     /**
      * liste filtrée et paginée des produits pour les clients.
@@ -328,5 +330,18 @@ class ClientController
         }
 
         return $return;
+    }
+
+    
+    public function VoirInfo():void {
+        $id = $this->app->request()->query['id'];
+
+        $utilisateur = (new Utilisateur(Flight::db()))->getInfo($id);
+
+        $this->app->render('info.php', [
+            'user' => $utilisateur
+        ]);
+
+
     }
 }
