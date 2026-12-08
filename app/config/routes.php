@@ -90,7 +90,7 @@ $router->group('', function(Router $router) use ($app) {
 
 
 	$router->get('/client/produits', function() use ($app) {
-		if (requireRole(1) === true) {
+		if (!requireRole(2)) {
 			return;
 		}
 		(new ClientController($app))->recherche();

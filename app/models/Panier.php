@@ -258,7 +258,7 @@ class Panier extends BaseModel
             LEFT JOIN Panier_Produit pp
                 ON pp.idProduit = pr.id
             GROUP BY pr.id, pr.libelle
-            ORDER BY quantite_vendue DESC;";
+            ORDER BY quantite_vendue DESC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();
