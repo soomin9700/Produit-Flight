@@ -10,56 +10,18 @@
     <div class="admin-shell">
         <?php require __DIR__ . '/../inc/sidebar.php'; ?>
 
-        <main class="admin-content" id="produits">
-            <p class="admin-eyebrow">CATALOGUE</p>
-
-            <form action="/client/recherche" method="GET" class="admin-search-form" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
-                <input
-                    type="text"
-                    name="search"
-                    placeholder="Rechercher un produit..."
-                    value="<?= htmlspecialchars($_GET['search'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                >
-
-                <select name="idCategorie" aria-label="Filtrer par catégorie">
-                    <option value="">Toutes les catégories</option>
-                    <?php foreach ($categories as $categorie): ?>
-                        <option value="<?= (int) $categorie['id'] ?>" <?= (string) ($_GET['idCategorie'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($categorie['libelle'], ENT_QUOTES, 'UTF-8') ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-
-                <select name="idEtat" aria-label="Filtrer par état">
-                    <option value="">Tous les états</option>
-                    <?php foreach ($etats as $etat): ?>
-                        <option value="<?= (int) $etat['id'] ?>" <?= (string) ($_GET['idEtat'] ?? '') === (string) $etat['id'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($etat['libelle'], ENT_QUOTES, 'UTF-8') ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-
-                <input
-                    type="number"
-                    name="prixMin"
-                    placeholder="Prix min"
-                    step="0.01"
-                    min="0"
-                    value="<?= htmlspecialchars($_GET['prixMin'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                >
-
-                <input
-                    type="number"
-                    name="prixMax"
-                    placeholder="Prix max"
-                    step="0.01"
-                    min="0"
-                    value="<?= htmlspecialchars($_GET['prixMax'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                >
-
-                <button type="submit" class="admin-button admin-button-primary">Rechercher</button>
-                <a href="/client/recherche" class="admin-button">Réinitialiser</a>
-            </form>
+        <main class="admin-content shop-content" id="produits">
+            <section class="shop-hero">
+                <div class="shop-hero-copy">
+                    <p class="admin-eyebrow">LA BOUTIQUE</p>
+                    <h1>De belles trouvailles, au quotidien.</h1>
+                    <p>Parcourez notre sélection et trouvez le produit qui vous correspond.</p>
+                </div>
+                <a class="shop-hero-link" href="/client/panier">
+                    Voir mon panier
+                    <span aria-hidden="true">→</span>
+                </a>
+            </section>
 
             <?php if (!empty($flash)): ?>
                 <p class="cart-message <?= $flash['type'] === 'error' ? 'cart-message-error' : 'cart-message-success' ?>" role="alert">
@@ -67,70 +29,161 @@
                 </p>
             <?php endif; ?>
 
-            <?php if (!empty($produits)): ?>
-                <div class="admin-grid">
-                    <?php foreach ($produits as $produit): ?>
-                        <?php $idProduit = (int) $produit['id']; ?>
-                        <?php $imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/default.png'; ?>
-                        <div class="admin-card">
-                            <div class="card-image">
-                                <img width="100%" style="border-radius: 8px;" src="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?>" class="admin-card-image">
-                            </div>
-                            <div class="card-detail">
-                                <h2 class="admin-card-title"><?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?></h2>
-                                <p class="admin-card-description"><?= htmlspecialchars($produit['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></p>
-                                <p class="admin-card-price">Prix: <?= htmlspecialchars((string) $produit['PU'], ENT_QUOTES, 'UTF-8') ?> Ar</p>
+            <form action="/client/recherche" method="GET" class="shop-filter-form">
+                <label class="shop-filter-field shop-filter-search">
+                    <span>Rechercher</span>
+                    <input
+                        type="search"
+                        name="search"
+                        placeholder="Nom ou description..."
+                        value="<?= htmlspecialchars($_GET['search'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                </label>
 
-                                <?php if (!empty($quantites[$idProduit])): ?>
-                                    <p class="cart-card-quantity">Dans le panier : <?= (int) $quantites[$idProduit] ?></p>
-                                <?php endif; ?>
+                <label class="shop-filter-field">
+                    <span>Catégorie</span>
+                    <select name="idCategorie">
+                        <option value="">Toutes</option>
+                        <?php foreach ($categories as $categorie): ?>
+                            <option value="<?= (int) $categorie['id'] ?>" <?= (string) ($_GET['idCategorie'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($categorie['libelle'], ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
 
-                                <div class="product-card-actions">
-                                    <a class="admin-button admin-button-primary" href="/produits/<?= $idProduit ?>">Voir le détail</a>
+                <label class="shop-filter-field">
+                    <span>État</span>
+                    <select name="idEtat">
+                        <option value="">Tous</option>
+                        <?php foreach ($etats as $etat): ?>
+                            <option value="<?= (int) $etat['id'] ?>" <?= (string) ($_GET['idEtat'] ?? '') === (string) $etat['id'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($etat['libelle'], ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
 
-                                    <form action="/client/panier/ajouter" method="POST" class="product-add-form">
-                                        <input type="hidden" name="idProduit" value="<?= $idProduit ?>">
-                                        <input type="hidden" name="return" value="<?= htmlspecialchars($_SERVER['REQUEST_URI'] ?? '/client/produits', ENT_QUOTES, 'UTF-8') ?>">
-                                        <button type="submit" class="product-add-button" aria-label="Ajouter <?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?> au panier" title="Ajouter au panier">+</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
+                <label class="shop-filter-field">
+                    <span>Prix min. (Ar)</span>
+                    <input
+                        type="number"
+                        name="prixMin"
+                        placeholder="0"
+                        step="0.01"
+                        min="0"
+                        value="<?= htmlspecialchars($_GET['prixMin'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                </label>
+
+                <label class="shop-filter-field">
+                    <span>Prix max. (Ar)</span>
+                    <input
+                        type="number"
+                        name="prixMax"
+                        placeholder="Sans limite"
+                        step="0.01"
+                        min="0"
+                        value="<?= htmlspecialchars($_GET['prixMax'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    >
+                </label>
+
+                <div class="shop-filter-actions">
+                    <a href="/client/recherche" class="shop-reset-link">Réinitialiser</a>
+                    <button type="submit" class="admin-button admin-button-primary">Filtrer les produits</button>
+                </div>
+            </form>
+
+            <section class="shop-list-panel" aria-labelledby="shop-results-title">
+                <div class="shop-results-heading">
+                    <div>
+                        <p class="admin-eyebrow">À DÉCOUVRIR</p>
+                        <h2 id="shop-results-title">Nos produits</h2>
+                    </div>
+                    <?php if (!empty($produits)): ?>
+                        <span class="shop-results-count"><?= (int) $total ?> article<?= $total > 1 ? 's' : '' ?></span>
+                    <?php endif; ?>
                 </div>
 
-                <nav class="pagination" aria-label="Pagination des produits">
-                    <span class="pagination-info">
-                        Page <?= (int) $page ?> sur <?= (int) $pages ?> — <?= (int) $total ?> produit<?= $total > 1 ? 's' : '' ?>
-                    </span>
+                <?php if (!empty($produits)): ?>
+                    <div class="shop-product-grid">
+                        <?php foreach ($produits as $produit): ?>
+                            <?php $idProduit = (int) $produit['id']; ?>
+                            <?php $imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/default.png'; ?>
+                            <article class="shop-card">
+                                <a class="shop-card-visual" href="/produits/<?= $idProduit ?>" aria-label="Découvrir <?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <img src="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?>" class="shop-card-image">
+                                    <?php if (!empty($produit['categorie_nom'])): ?>
+                                        <span class="shop-card-category"><?= htmlspecialchars($produit['categorie_nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    <?php endif; ?>
+                                </a>
+                                <div class="shop-card-body">
+                                    <h3 class="shop-card-title"><?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?></h3>
+                                    <?php if (!empty($produit['description'])): ?>
+                                        <p class="shop-card-description"><?= htmlspecialchars($produit['description'], ENT_QUOTES, 'UTF-8') ?></p>
+                                    <?php endif; ?>
+                                    <p class="shop-card-price">
+                                        <span>Prix</span>
+                                        <strong><?= number_format((float) $produit['PU'], 0, ',', ' ') ?> Ar</strong>
+                                    </p>
 
-                    <?php
-                    $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/client/produits', PHP_URL_PATH) ?: '/client/produits';
-                    $pageUrl = function (int $target) use ($currentPath): string {
-                        $params = $_GET;
-                        if ($target > 1) {
-                            $params['page'] = $target;
-                        } else {
-                            unset($params['page']);
-                        }
+                                    <?php if (!empty($quantites[$idProduit])): ?>
+                                        <p class="cart-card-quantity">Dans le panier : <?= (int) $quantites[$idProduit] ?></p>
+                                    <?php endif; ?>
 
-                        $query = http_build_query($params);
+                                    <div class="shop-card-actions">
+                                        <a class="shop-details-button" href="/produits/<?= $idProduit ?>">Détails</a>
+                                        <form action="/client/panier/ajouter" method="POST" class="product-add-form">
+                                            <input type="hidden" name="idProduit" value="<?= $idProduit ?>">
+                                            <input type="hidden" name="return" value="<?= htmlspecialchars($_SERVER['REQUEST_URI'] ?? '/client/produits', ENT_QUOTES, 'UTF-8') ?>">
+                                            <button type="submit" class="shop-add-button" aria-label="Ajouter <?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?> au panier" title="Ajouter au panier">
+                                                <span aria-hidden="true">+</span>
+                                                <span>Ajouter</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
 
-                        return $currentPath . ($query !== '' ? '?' . $query : '');
-                    };
-                    ?>
+                    <nav class="pagination" aria-label="Pagination des produits">
+                        <span class="pagination-info">
+                            Page <?= (int) $page ?> sur <?= (int) $pages ?> — <?= (int) $total ?> produit<?= $total > 1 ? 's' : '' ?>
+                        </span>
 
-                    <?php if ($page > 1): ?>
-                        <a class="admin-button" href="<?= htmlspecialchars($pageUrl($page - 1), ENT_QUOTES, 'UTF-8') ?>">Précédent</a>
-                    <?php endif; ?>
+                        <?php
+                        $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/client/produits', PHP_URL_PATH) ?: '/client/produits';
+                        $pageUrl = function (int $target) use ($currentPath): string {
+                            $params = $_GET;
+                            if ($target > 1) {
+                                $params['page'] = $target;
+                            } else {
+                                unset($params['page']);
+                            }
 
-                    <?php if ($page < $pages): ?>
-                        <a class="admin-button" href="<?= htmlspecialchars($pageUrl($page + 1), ENT_QUOTES, 'UTF-8') ?>">Suivant</a>
-                    <?php endif; ?>
-                </nav>
-            <?php else: ?>
-                <p>Aucun produit disponible.</p>
-            <?php endif; ?>
+                            $query = http_build_query($params);
+
+                            return $currentPath . ($query !== '' ? '?' . $query : '');
+                        };
+                        ?>
+
+                        <?php if ($page > 1): ?>
+                            <a class="admin-button" href="<?= htmlspecialchars($pageUrl($page - 1), ENT_QUOTES, 'UTF-8') ?>">Précédent</a>
+                        <?php endif; ?>
+
+                        <?php if ($page < $pages): ?>
+                            <a class="admin-button" href="<?= htmlspecialchars($pageUrl($page + 1), ENT_QUOTES, 'UTF-8') ?>">Suivant</a>
+                        <?php endif; ?>
+                    </nav>
+                <?php else: ?>
+                    <div class="shop-empty-state">
+                        <h2>Aucun produit trouvé</h2>
+                        <p>Essayez de modifier vos filtres pour découvrir d’autres articles.</p>
+                        <a class="admin-button admin-button-primary" href="/client/recherche">Voir tous les produits</a>
+                    </div>
+                <?php endif; ?>
+            </section>
         </main>
     </div>
 </body>
