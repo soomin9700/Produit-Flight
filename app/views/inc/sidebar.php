@@ -11,6 +11,9 @@ $isProduitsPage = $isClient
 $isPanierPage = strpos($currentPath, '/client/panier') === 0;
 $isDashboardPage = strpos($currentPath, '/dashboard') === 0;
 $isStatsPage = $currentPath === '/statistiques';
+$isProfilePage = $currentPath === '/profile';
+$userName = trim((string) ($_SESSION['user']['nom'] ?? ''));
+$userName = $userName !== '' ? $userName : 'Utilisateur';
 $panierCount = 0;
 if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_temp'])) {
     foreach ($_SESSION['panier_temp'] as $item) {
@@ -19,56 +22,66 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
 }
 ?>
 <aside class="admin-sidebar" aria-label="Navigation principale">
-    <a class="admin-brand" href="<?= $produitsUrl ?>">VENTE</a>
+    <a class="admin-brand" href="<?= $produitsUrl ?>">
+        <span class="admin-brand-mark" aria-hidden="true">V</span>
+        <span class="admin-brand-copy">
+            <span class="admin-brand-name">VENTE</span>
+            <span class="admin-brand-caption">Gestion commerciale</span>
+        </span>
+    </a>
 
     <nav class="admin-nav">
+        <p class="admin-nav-heading">Menu principal</p>
         <a class="admin-nav-link" href="<?= $produitsUrl ?>" <?= $isProduitsPage ? 'aria-current="page"' : '' ?>>
-            <span class="admin-nav-marker" aria-hidden="true"></span>
             <span>Produits</span>
         </a>
 
         <?php if ($role === 1): ?>
             <a class="admin-nav-link" href="/dashboard" <?= $isDashboardPage ? 'aria-current="page"' : '' ?>>
-                <span class="admin-nav-marker" aria-hidden="true"></span>
                 <span>Tableau de bord</span>
             </a>
             <a class="admin-nav-link" href="/admin/clients" <?= $isClientsPage ? 'aria-current="page"' : '' ?>>
-                <span class="admin-nav-marker" aria-hidden="true"></span>
                 <span>Clients</span>
             </a>
             <a class="admin-nav-link" href="/admin/paniers" <?= $isCommandesPage ? 'aria-current="page"' : '' ?>>
-                <span class="admin-nav-marker" aria-hidden="true"></span>
                 <span>Commandes</span>
             </a>
         <?php endif; ?>
 
         <?php if ($role === 1 || $role === 3): ?>
             <a class="admin-nav-link" href="/statistiques" <?= $isStatsPage ? 'aria-current="page"' : '' ?>>
-                <span class="admin-nav-marker" aria-hidden="true"></span>
                 <span>Statistiques</span>
             </a>
         <?php endif; ?>
 
         <?php if ($isClient): ?>
             <a class="admin-nav-link" href="/client/panier" <?= $isPanierPage ? 'aria-current="page"' : '' ?>>
-                <span class="admin-nav-marker" aria-hidden="true"></span>
                 <span>Panier</span>
                 <?php if ($panierCount > 0): ?>
                     <span class="admin-nav-badge"><?= (int) $panierCount ?></span>
                 <?php endif; ?>
             </a>
         <?php endif; ?>
-
-        <a class="admin-nav-link" href="/profile" >
-            <span class="admin-nav-marker" aria-hidden="true"></span>
-            <span>Mon profil</span>
+    </nav>
+    <div class="admin-sidebar-footer">
+        <a class="admin-user-link" href="/profile" <?= $isProfilePage ? 'aria-current="page"' : '' ?>>
+            <span class="admin-user-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="admin-user-info">
+                <span class="admin-user-name"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="admin-user-caption">Mon compte</span>
+            </span>
         </a>
-
         <form action="/logout" method="POST" class="admin-logout-form">
             <button type="submit" class="admin-nav-link admin-logout-button">
-                <span class="admin-nav-marker" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M10 17l5-5-5-5m5 5H3m9-9h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 <span>Déconnexion</span>
             </button>
         </form>
-    </nav>
+    </div>
 </aside>
