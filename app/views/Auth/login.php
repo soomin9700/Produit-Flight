@@ -10,10 +10,10 @@
     <div class="login-container">
         <div class="login-box">
             <h1 class="login-title">Vente</h1>
-            <!-- <p class="login-subtitle">Connectez-vous à votre compte</p> -->
+            <p class="login-subtitle">Connectez-vous à votre compte</p>
 
-                <?php if (!empty($error)): ?>
-                    <p style="color: red;"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php if (!empty($error)): ?>
+                <p class="alert alert-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
             
             <form id="loginForm" action="/login" method="post" novalidate>
