@@ -10,7 +10,7 @@ use Flight;
 
 class ProduitController
 {
-    private const DEFAULT_PRODUCT_IMAGE = 'images/objets/obj_14_1_1770711159.jpg';
+    private const DEFAULT_PRODUCT_IMAGE = 'images/objets/default.png';
 
     protected Engine $app;
 

@@ -71,7 +71,7 @@
                 <div class="admin-grid">
                     <?php foreach ($produits as $produit): ?>
                         <?php $idProduit = (int) $produit['id']; ?>
-                        <?php $imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/obj_14_1_1770711159.jpg'; ?>
+                        <?php $imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/default.png'; ?>
                         <div class="admin-card">
                             <div class="card-image">
                                 <img width="100%" style="border-radius: 8px;" src="<?= htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($produit['libelle'], ENT_QUOTES, 'UTF-8') ?>" class="admin-card-image">

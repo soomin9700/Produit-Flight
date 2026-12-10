@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/obj_14_1_1770711159.jpg';
+$imageUrl = !empty($produit['img']) ? '/' . ltrim($produit['img'], '/') : '/images/objets/default.png';
 $canManageProducts = in_array((int) ($_SESSION['user']['idRole'] ?? 0), [1, 3], true);
 $isVisiteur = !isset($_SESSION['user']);
 $retourUrl = $isVisiteur ? '/' : ($canManageProducts ? '/produits' : '/client/produits');

@@ -12,7 +12,7 @@ $libelle = $values['libelle'] ?? $produit['libelle'] ?? '';
 $prix = $values['PU'] ?? $produit['PU'] ?? '';
 $idCategorie = $values['idCategorie'] ?? $produit['idCategorie'] ?? '';
 $idEtat = $values['idEtat'] ?? $produit['idEtat'] ?? '';
-$image = $values['img'] ?? $produit['img'] ?? 'images/objets/obj_14_1_1770711159.jpg';
+$image = $values['img'] ?? $produit['img'] ?? 'images/objets/default.png';
 $imageUrl = '/' . ltrim($image, '/');
 ?>
 
