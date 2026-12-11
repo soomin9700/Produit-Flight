@@ -53,7 +53,8 @@
                             <tr>
                                 <th scope="col">N° panier</th>
                                 <th scope="col">Date</th>
-                                <th scope="col">Détail</th>
+                                <th scope="col">Statut</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -62,9 +63,17 @@
                                     <td>#<?= (int) $panier['id'] ?></td>
                                     <td><?= htmlspecialchars($panier['daty'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td>
+                                        <?= !empty($panier['deleted_at']) ? 'Dans la corbeille' : 'Actif' ?>
+                                    </td>
+                                    <td>
                                         <a class="admin-button admin-button-primary" href="/admin/paniers/<?= (int) $panier['id'] ?>">
                                             Voir les produits
                                         </a>
+                                        <?php if (empty($panier['deleted_at'])): ?>
+                                            <form action="/admin/paniers/<?= (int) $panier['id'] ?>/corbeille" method="POST">
+                                                <button class="admin-button" type="submit">Mettre dans la corbeille</button>
+                                            </form>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

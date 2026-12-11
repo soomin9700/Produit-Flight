@@ -14,6 +14,7 @@ $isProduitsPage = $isClient
 $isPanierPage = strpos($currentPath, '/client/panier') === 0;
 $isDashboardPage = strpos($currentPath, '/dashboard') === 0;
 $isStatsPage = $currentPath === '/statistiques';
+$isTrashPage = $currentPath === '/admin/corbeille';
 $isProfilePage = $currentPath === '/profile';
 $userName = trim((string) ($_SESSION['user']['nom'] ?? ''));
 $userName = $userName !== '' ? $userName : 'Utilisateur';
@@ -54,6 +55,9 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
             </a>
             <a class="admin-nav-link" href="/admin/paniers" <?= $isCommandesPage ? 'aria-current="page"' : '' ?>>
                 <span>Commandes</span>
+            </a>
+            <a class="admin-nav-link" href="/admin/corbeille" <?= $isTrashPage ? 'aria-current="page"' : '' ?>>
+                <span>Corbeille</span>
             </a>
         <?php endif; ?>
 
