@@ -167,12 +167,25 @@ class Panier extends BaseModel
         return $stmt->fetch() ?: [];
     }
 
+    public function softDeleteForUser(int $id, int $userId): int
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE Panier
+             SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND idUtilisateur = ? AND deleted_at IS NULL'
+        );
+        $stmt->execute([$id, $userId]);
+
+        return $stmt->rowCount();
+    }
+
     public function recherche(
         $date1 = null,
         $date2 = null,
         $idUtilisateur = null,
         int $limit = 0,
-        int $offset = 0
+        int $offset = 0,
+        ?bool $deleted = null
     ): array
     {
         $sql = "SELECT p.*, u.nom AS utilisateur_nom
@@ -193,6 +206,9 @@ class Panier extends BaseModel
             $sql .= " AND p.idUtilisateur = ?";
             $params[] = $idUtilisateur;
         }
+        if ($deleted !== null) {
+            $sql .= $deleted ? ' AND p.deleted_at IS NOT NULL' : ' AND p.deleted_at IS NULL';
+        }
 
         $sql .= " ORDER BY p.daty DESC";
         if ($limit > 0) {
@@ -206,7 +222,7 @@ class Panier extends BaseModel
         return $stmt->fetchAll();
     }
 
-    public function countRecherche($date1 = null, $date2 = null, $idUtilisateur = null): int
+    public function countRecherche($date1 = null, $date2 = null, $idUtilisateur = null, ?bool $deleted = null): int
     {
         $sql = "SELECT COUNT(*)
                 FROM Panier p
@@ -224,6 +240,9 @@ class Panier extends BaseModel
         if ($idUtilisateur !== null && $idUtilisateur !== '') {
             $sql .= " AND p.idUtilisateur = ?";
             $params[] = $idUtilisateur;
+        }
+        if ($deleted !== null) {
+            $sql .= $deleted ? ' AND p.deleted_at IS NOT NULL' : ' AND p.deleted_at IS NULL';
         }
 
         $stmt = $this->db->prepare($sql);

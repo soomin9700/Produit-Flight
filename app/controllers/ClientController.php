@@ -212,13 +212,21 @@ class ClientController
     {
         $panier = $this->getPanier();
         $items = [];
+        $produits = new Produit(Flight::db());
 
         foreach ($panier as $item) {
             $qte = (int) ($item['qte'] ?? 0);
             $pu = (float) ($item['PU'] ?? 0);
+            $idProduit = filter_var($item['idProduit'] ?? null, FILTER_VALIDATE_INT);
 
             if ($qte <= 0) {
                 continue;
+            }
+
+            if ($idProduit === false || $idProduit <= 0 || empty($produits->getByIdCpl($idProduit))) {
+                $this->flash('error', 'Un produit de votre panier n’est plus disponible.');
+                Flight::redirect('/client/panier');
+                return;
             }
 
             if ($pu < 0) {
@@ -228,7 +236,7 @@ class ClientController
             }
 
             $items[] = [
-                'idProduit' => (int) ($item['idProduit'] ?? 0),
+                'idProduit' => $idProduit,
                 'qte' => $qte,
                 'PU' => $pu,
             ];

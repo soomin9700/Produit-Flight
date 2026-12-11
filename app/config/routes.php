@@ -11,6 +11,7 @@ use app\controllers\EmailVerificationController;
 use app\controllers\AdminClientController;
 use app\controllers\ClientController;
 use app\controllers\CommandeController;
+use app\controllers\CorbeilleController;
 use app\controllers\ProduitController;
 use app\controllers\ProfileController;
 use app\models\Users;
@@ -153,6 +154,13 @@ $router->group('', function(Router $router) use ($app) {
 		(new CommandeController($app))->show((int) $id);
 	});
 
+	$router->post('/client/commandes/@id/corbeille', function($id) use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new CommandeController($app))->moveToTrash((int) $id);
+	});
+
 	$router->get('/admin/clients', function() use ($app) {
 		if (requireRole(1) === false) {
 			return;
@@ -200,6 +208,33 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new CommandeController($app))->updateStatus((int) $id);
+	});
+	$router->get('/admin/corbeille', function() use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CorbeilleController($app))->index();
+	});
+
+	$router->post('/produits/@id/supprimer', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CorbeilleController($app))->supprimer((int) $id);
+	});
+
+	$router->post('/admin/corbeille/@id/restaurer', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CorbeilleController($app))->restaurer((int) $id);
+	});
+
+	$router->post('/admin/corbeille/@id/supprimer-definitivement', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CorbeilleController($app))->supprimerDefinitivement((int) $id);
 	});
 
 	$router->post('/client/panier/ajouter', function() use ($app) {
