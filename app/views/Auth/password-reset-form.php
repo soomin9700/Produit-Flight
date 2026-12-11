@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" href="/css/offline-forms.css">
+    <script src="/js/offline-forms.js" defer nonce="<?= htmlspecialchars((string) \Flight::app()->get('csp_nonce'), ENT_QUOTES, 'UTF-8') ?>"></script>
 </head>
 <body>
     <main class="login-container"><section class="login-box">
