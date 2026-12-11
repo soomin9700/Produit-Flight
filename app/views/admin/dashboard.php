@@ -35,6 +35,33 @@
                 <p class="form-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
 
+            <section class="dashboard-alerts" aria-label="Alertes du tableau de bord">
+                <?php $lowStockCount = (int) $alerts['low_stock']; ?>
+                <?php $overdueOrderCount = (int) $alerts['overdue_orders']; ?>
+                <a class="dashboard-alert-card" href="/produits?stockBas=1">
+                    <span class="dashboard-alert-icon" aria-hidden="true">&#9888;</span>
+                    <span>
+                        <strong>Stock bas</strong>
+                        <span>
+                            <?= $lowStockCount === 0
+                                ? 'Aucun produit sous son seuil.'
+                                : $lowStockCount . ($lowStockCount === 1 ? ' produit à réapprovisionner.' : ' produits à réapprovisionner.') ?>
+                        </span>
+                    </span>
+                </a>
+                <a class="dashboard-alert-card" href="/admin/paniers?retard=1">
+                    <span class="dashboard-alert-icon" aria-hidden="true">&#9888;</span>
+                    <span>
+                        <strong>Commandes en retard</strong>
+                        <span>
+                            <?= $overdueOrderCount === 0
+                                ? 'Aucune échéance dépassée.'
+                                : $overdueOrderCount . ($overdueOrderCount === 1 ? ' commande avec une échéance dépassée.' : ' commandes avec une échéance dépassée.') ?>
+                        </span>
+                    </span>
+                </a>
+            </section>
+
             <section class="kpi-grid" aria-label="Indicateurs pour la période choisie">
                 <article class="kpi-card">
                     <h2>Commandes</h2>

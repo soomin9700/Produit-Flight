@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use flight\Engine;
 use app\models\Panier;
+use app\models\Stock;
 use Flight;
 
 class DashboardController {
@@ -28,7 +29,12 @@ class DashboardController {
         $date2 = is_string($date2Value) ? trim($date2Value) : '';
         $client = is_string($clientValue) ? trim($clientValue) : '';
         $error = $this->validateFilters($date1, $date2);
-        $panierModel = new Panier(Flight::db());
+        $db = Flight::db();
+        $panierModel = new Panier($db);
+        $alerts = [
+            'low_stock' => (new Stock($db))->countLowStockProducts(),
+            'overdue_orders' => $panierModel->countOverdueOrders(),
+        ];
         $kpis = [
             'nombre_commandes' => 0,
             'chiffre_affaires' => 0,
@@ -52,6 +58,7 @@ class DashboardController {
             'kpis' => $kpis,
             'orders' => $orders,
             'total' => $total,
+            'alerts' => $alerts,
         ]);
     }
 

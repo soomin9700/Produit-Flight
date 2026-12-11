@@ -257,12 +257,14 @@ class Panier extends BaseModel
         $idUtilisateur = null,
         int $limit = 0,
         int $offset = 0,
-        ?bool $deleted = null
+        ?bool $deleted = null,
+        bool $onlyOverdue = false
     ): array
     {
-        $sql = "SELECT p.*, u.nom AS utilisateur_nom
+        $sql = "SELECT p.*, u.nom AS utilisateur_nom, s.libelle AS statut_commande
                 FROM Panier p
                 JOIN Utilisateur u ON p.idUtilisateur = u.id
+                LEFT JOIN StatutCommande s ON s.id = p.idStatut
                 WHERE 1=1";
         $params = [];
 
@@ -281,6 +283,9 @@ class Panier extends BaseModel
         if ($deleted !== null) {
             $sql .= $deleted ? ' AND p.deleted_at IS NOT NULL' : ' AND p.deleted_at IS NULL';
         }
+        if ($onlyOverdue) {
+            $sql .= $this->overdueOrdersCondition();
+        }
 
         $sql .= " ORDER BY p.daty DESC";
         if ($limit > 0) {
@@ -294,7 +299,13 @@ class Panier extends BaseModel
         return $stmt->fetchAll();
     }
 
-    public function countRecherche($date1 = null, $date2 = null, $idUtilisateur = null, ?bool $deleted = null): int
+    public function countRecherche(
+        $date1 = null,
+        $date2 = null,
+        $idUtilisateur = null,
+        ?bool $deleted = null,
+        bool $onlyOverdue = false
+    ): int
     {
         $sql = "SELECT COUNT(*)
                 FROM Panier p
@@ -316,10 +327,35 @@ class Panier extends BaseModel
         if ($deleted !== null) {
             $sql .= $deleted ? ' AND p.deleted_at IS NOT NULL' : ' AND p.deleted_at IS NULL';
         }
+        if ($onlyOverdue) {
+            $sql .= $this->overdueOrdersCondition();
+        }
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
+    }
+
+    public function countOverdueOrders(): int
+    {
+        $stmt = $this->db->query(
+            'SELECT COUNT(*) FROM Panier p WHERE 1 = 1' . $this->overdueOrdersCondition()
+        );
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    private function overdueOrdersCondition(): string
+    {
+        return " AND p.deleted_at IS NULL
+                 AND p.dateEcheance IS NOT NULL
+                 AND p.dateEcheance <= CURRENT_TIMESTAMP
+                 AND NOT EXISTS (
+                     SELECT 1
+                     FROM StatutCommande statut_final
+                     WHERE statut_final.id = p.idStatut
+                       AND statut_final.code IN ('livree', 'annulee')
+                 )";
     }
 
     public function getDashboardKpis(?string $date1, ?string $date2, string $client = ''): array

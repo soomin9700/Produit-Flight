@@ -539,6 +539,46 @@ body {
     font-weight: 700;
 }
 
+.dashboard-alerts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.dashboard-alert-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    color: var(--admin-ink);
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-line);
+    border-left: 4px solid var(--admin-accent);
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.dashboard-alert-card:hover,
+.dashboard-alert-card:focus-visible {
+    border-color: var(--admin-accent);
+}
+
+.dashboard-alert-card > span:last-child {
+    display: grid;
+    gap: 6px;
+}
+
+.dashboard-alert-icon {
+    color: var(--admin-accent);
+    font-size: 22px;
+    line-height: 1;
+}
+
+.dashboard-alert-card strong {
+    font-size: 16px;
+}
+
 .dashboard-orders-header {
     margin-top: 36px;
 }

@@ -14,7 +14,7 @@
             <p class="admin-eyebrow">ADMINISTRATION / COMMANDES</p>
             <div class="admin-page-header">
                 <div>
-                    <h1>Commandes<?= (!empty($selectedClient) && !empty($selectedClient['nom'])) ? ' — ' . htmlspecialchars($selectedClient['nom'], ENT_QUOTES, 'UTF-8') : '' ?></h1>
+                    <h1><?= !empty($showOverdue) ? 'Commandes en retard' : 'Commandes' ?><?= (!empty($selectedClient) && !empty($selectedClient['nom'])) ? ' — ' . htmlspecialchars($selectedClient['nom'], ENT_QUOTES, 'UTF-8') : '' ?></h1>
                     <?php if (!empty($selectedClient)): ?>
                         <p>Panier(s) du client : <?= htmlspecialchars($selectedClient['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                     <?php endif; ?>
@@ -25,6 +25,9 @@
             </div>
 
             <form action="/admin/paniers" method="GET" class="order-search-form">
+                <?php if (!empty($showOverdue)): ?>
+                    <input type="hidden" name="retard" value="1">
+                <?php endif; ?>
                 <?php if (!empty($idUtilisateur)): ?>
                     <input type="hidden" name="idUtilisateur" value="<?= (int) $idUtilisateur ?>">
                 <?php endif; ?>
@@ -37,7 +40,7 @@
                     <input type="date" name="date2" value="<?= htmlspecialchars($date2 ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </label>
                 <button type="submit" class="admin-button admin-button-primary">Rechercher</button>
-                <a class="admin-button" href="/admin/paniers<?= !empty($idUtilisateur) ? '?idUtilisateur=' . (int) $idUtilisateur : '' ?>">Réinitialiser</a>
+                <a class="admin-button" href="<?= !empty($showOverdue) ? '/admin/paniers?retard=1' : '/admin/paniers' . (!empty($idUtilisateur) ? '?idUtilisateur=' . (int) $idUtilisateur : '') ?>">Réinitialiser</a>
             </form>
 
             <?php if (!empty($error)): ?>
@@ -53,6 +56,7 @@
                             <tr>
                                 <th scope="col">N° panier</th>
                                 <th scope="col">Date</th>
+                                <th scope="col">Échéance</th>
                                 <th scope="col">Statut</th>
                                 <th scope="col">Actions</th>
                             </tr>
@@ -62,8 +66,12 @@
                                 <tr>
                                     <td>#<?= (int) $panier['id'] ?></td>
                                     <td><?= htmlspecialchars($panier['daty'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td><?= htmlspecialchars($panier['dateEcheance'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                                     <td>
-                                        <?= !empty($panier['deleted_at']) ? 'Dans la corbeille' : 'Actif' ?>
+                                        <?= htmlspecialchars($panier['statut_commande'] ?? 'Non défini', ENT_QUOTES, 'UTF-8') ?>
+                                        <?php if (!empty($panier['deleted_at'])): ?>
+                                            <span>(dans la corbeille)</span>
+                                        <?php endif; ?>
                                     </td>
                                     <td>
                                         <a class="admin-button admin-button-primary" href="/admin/paniers/<?= (int) $panier['id'] ?>">
