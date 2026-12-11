@@ -6,6 +6,7 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
+use app\controllers\PasswordResetController;
 use app\controllers\AdminClientController;
 use app\controllers\ClientController;
 use app\controllers\CommandeController;
@@ -70,6 +71,22 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/login', function() use ($app) {
 		$auth = new Authentification($app);
 		$auth->index();
+	});
+
+	$router->get('/mot-de-passe-oublie', function() use ($app) {
+		(new PasswordResetController($app))->requestForm();
+	});
+
+	$router->post('/mot-de-passe-oublie', function() use ($app) {
+		(new PasswordResetController($app))->requestReset();
+	});
+
+	$router->get('/reinitialiser-mot-de-passe', function() use ($app) {
+		(new PasswordResetController($app))->resetForm();
+	});
+
+	$router->post('/reinitialiser-mot-de-passe', function() use ($app) {
+		(new PasswordResetController($app))->resetPassword();
 	});
 
 	$router->post('/login', function() use ($app) {
