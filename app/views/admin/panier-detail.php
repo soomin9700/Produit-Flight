@@ -21,7 +21,31 @@
                 Client : <?= htmlspecialchars($panier['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?>
                 <span aria-hidden="true"> · </span>
                 Date : <?= htmlspecialchars($panier['daty'], ENT_QUOTES, 'UTF-8') ?>
+                <span aria-hidden="true"> · </span>
+                Statut : <?= htmlspecialchars($panier['statut_commande'] ?? 'Non défini', ENT_QUOTES, 'UTF-8') ?>
             </p>
+
+            <?php if (!empty($_SESSION['commande_flash'])): ?>
+                <p class="<?= $_SESSION['commande_flash']['type'] === 'error' ? 'form-error' : 'form-success' ?>" role="status">
+                    <?= htmlspecialchars($_SESSION['commande_flash']['message'], ENT_QUOTES, 'UTF-8') ?>
+                </p>
+                <?php unset($_SESSION['commande_flash']); ?>
+            <?php endif; ?>
+
+            <?php if (!empty($statutsAutorises)): ?>
+                <section class="profile-section">
+                    <h2>Changer le statut</h2>
+                    <form method="post" action="/admin/paniers/<?= (int) $panier['id'] ?>/statut">
+                        <label for="idStatut">Nouveau statut</label>
+                        <select id="idStatut" name="idStatut" required>
+                            <?php foreach ($statutsAutorises as $statut): ?>
+                                <option value="<?= (int) $statut['id'] ?>"><?= htmlspecialchars($statut['libelle'], ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="admin-button admin-button-primary" type="submit">Enregistrer le statut</button>
+                    </form>
+                </section>
+            <?php endif; ?>
 
             <?php if (empty($produits)): ?>
                 <p>Cette commande ne contient aucun produit.</p>
@@ -58,6 +82,24 @@
                     </table>
                 </div>
             <?php endif; ?>
+
+            <section class="profile-section">
+                <h2>Historique des statuts</h2>
+                <?php if (empty($historiqueStatuts)): ?>
+                    <p>Aucun changement de statut enregistré.</p>
+                <?php else: ?>
+                    <ol>
+                        <?php foreach ($historiqueStatuts as $changement): ?>
+                            <li>
+                                <?= htmlspecialchars($changement['dateChangement'], ENT_QUOTES, 'UTF-8') ?> —
+                                <?= $changement['ancienStatut'] === null ? 'Création' : htmlspecialchars($changement['ancienStatut'], ENT_QUOTES, 'UTF-8') ?>
+                                → <?= htmlspecialchars($changement['nouveauStatut'], ENT_QUOTES, 'UTF-8') ?>
+                                par <?= htmlspecialchars($changement['utilisateur'], ENT_QUOTES, 'UTF-8') ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                <?php endif; ?>
+            </section>
         </main>
     </div>
 </body>

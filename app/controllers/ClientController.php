@@ -249,6 +249,11 @@ class ClientController
                 'idUtilisateur' => (int) ($_SESSION['user']['id'] ?? 0),
             ]);
 
+            (new Panier($db))->initializeStatus(
+                $idPanier,
+                (int) ($_SESSION['user']['id'] ?? 0)
+            );
+
             $panierProduitModel = new PanierProduit($db);
 
             foreach ($items as $item) {

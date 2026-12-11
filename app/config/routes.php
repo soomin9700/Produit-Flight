@@ -195,6 +195,13 @@ $router->group('', function(Router $router) use ($app) {
 		(new CommandeController($app))->show((int) $id);
 	});
 
+	$router->post('/admin/paniers/@id/statut', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->updateStatus((int) $id);
+	});
+
 	$router->post('/client/panier/ajouter', function() use ($app) {
 		if (requireRole(2) === false) {
 			return;

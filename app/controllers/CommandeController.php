@@ -84,6 +84,8 @@ class CommandeController
 
     public function show(int $id): void
     {
+        $panierModel = new Panier(Flight::db());
+        $panier = $panierModel->getByIdCpl($id);
         $role = (int) ($_SESSION['user']['idRole'] ?? 0);
         if ($role !== 1 && $role !== 2) {
             Flight::halt(403, 'Accès interdit.');
@@ -108,7 +110,29 @@ class CommandeController
         $this->app->render($role === 2 ? 'client/commande-detail' : 'admin/panier-detail', [
             'panier' => $panier,
             'produits' => $produits,
+            'historiqueStatuts' => $panierModel->getStatusHistory($id),
+            'statutsAutorises' => $panierModel->getAllowedNextStatuses($id),
         ]);
+    }
+
+    public function updateStatus(int $id): void
+    {
+        $targetStatusId = filter_var($this->app->request()->data['idStatut'] ?? null, FILTER_VALIDATE_INT);
+        $userId = (int) ($_SESSION['user']['id'] ?? 0);
+
+        if ($targetStatusId === false || $targetStatusId <= 0 ||
+            !(new Panier(Flight::db()))->changeStatus($id, (int) $targetStatusId, $userId)) {
+            $_SESSION['commande_flash'] = [
+                'type' => 'error',
+                'message' => 'Transition de statut invalide ou commande introuvable.',
+            ];
+        } else {
+            $_SESSION['commande_flash'] = [
+                'type' => 'success',
+                'message' => 'Le statut de la commande a été mis à jour.',
+            ];
+        }
+        Flight::redirect('/admin/paniers/' . $id);
     }
 
     private function isValidDate(string $date): bool

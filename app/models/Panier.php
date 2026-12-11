@@ -21,13 +21,126 @@ class Panier extends BaseModel
 
     public function getByIdCpl(int $id): array
     {
-        $query = "SELECT p.*, u.nom AS utilisateur_nom
+        $query = "SELECT p.*, u.nom AS utilisateur_nom, s.libelle AS statut_commande
                   FROM Panier p
                   JOIN Utilisateur u ON p.idUtilisateur = u.id
+                  LEFT JOIN StatutCommande s ON s.id = p.idStatut
                   WHERE p.id = ?";
         $stmt = $this->db->prepare($query);
         $stmt->execute([$id]);
         return $stmt->fetch() ?: [];
+    }
+
+    public function getStatusHistory(int $orderId): array
+    {
+        $stmt = $this->db->prepare("SELECT h.dateChangement, ancien.libelle AS ancienStatut,
+                nouveau.libelle AS nouveauStatut, u.nom AS utilisateur
+            FROM HistoriqueStatutCommande h
+            LEFT JOIN StatutCommande ancien ON ancien.id = h.ancienStatutId
+            JOIN StatutCommande nouveau ON nouveau.id = h.nouveauStatutId
+            JOIN Utilisateur u ON u.id = h.idUtilisateur
+            WHERE h.idPanier = :id
+            ORDER BY h.dateChangement ASC, h.id ASC");
+        $stmt->execute(['id' => $orderId]);
+        return $stmt->fetchAll();
+    }
+
+    public function getAllowedNextStatuses(int $orderId): array
+    {
+        $stmt = $this->db->prepare("SELECT s.code FROM Panier p
+            JOIN StatutCommande s ON s.id = p.idStatut WHERE p.id = :id");
+        $stmt->execute(['id' => $orderId]);
+        $current = $stmt->fetchColumn();
+        if ($current === false) {
+            return [];
+        }
+
+        $transitions = [
+            'attente' => ['confirmee', 'annulee'],
+            'confirmee' => ['preparation', 'annulee'],
+            'preparation' => ['expediee'],
+            'expediee' => ['livree'],
+            'livree' => [],
+            'annulee' => [],
+        ];
+        $nextCodes = $transitions[$current] ?? [];
+        if ($nextCodes === []) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($nextCodes), '?'));
+        $options = $this->db->prepare("SELECT id, code, libelle FROM StatutCommande WHERE code IN ({$placeholders}) ORDER BY id");
+        $options->execute($nextCodes);
+        return $options->fetchAll();
+    }
+
+    public function initializeStatus(int $orderId, int $userId): void
+    {
+        $stmt = $this->db->prepare("SELECT id FROM StatutCommande WHERE code = 'attente'");
+        $stmt->execute();
+        $statusId = (int) $stmt->fetchColumn();
+        if ($statusId <= 0) {
+            throw new \RuntimeException('Le statut initial de commande est introuvable.');
+        }
+
+        $update = $this->db->prepare('UPDATE Panier SET idStatut = :status WHERE id = :id');
+        $update->execute(['status' => $statusId, 'id' => $orderId]);
+        $history = $this->db->prepare('INSERT INTO HistoriqueStatutCommande
+            (idPanier, ancienStatutId, nouveauStatutId, idUtilisateur)
+            VALUES (:order, NULL, :status, :user)');
+        $history->execute(['order' => $orderId, 'status' => $statusId, 'user' => $userId]);
+    }
+
+    public function changeStatus(int $orderId, int $targetStatusId, int $userId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare("SELECT s.id, s.code FROM Panier p
+                JOIN StatutCommande s ON s.id = p.idStatut WHERE p.id = :id");
+            $stmt->execute(['id' => $orderId]);
+            $current = $stmt->fetch();
+            if (!$current) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $allowed = $this->getAllowedNextStatuses($orderId);
+            $targetAllowed = false;
+            foreach ($allowed as $option) {
+                if ((int) $option['id'] === $targetStatusId) {
+                    $targetAllowed = true;
+                    break;
+                }
+            }
+            if (!$targetAllowed) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $update = $this->db->prepare('UPDATE Panier SET idStatut = :target WHERE id = :id AND idStatut = :current');
+            $update->execute(['target' => $targetStatusId, 'id' => $orderId, 'current' => $current['id']]);
+            if ($update->rowCount() !== 1) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $history = $this->db->prepare('INSERT INTO HistoriqueStatutCommande
+                (idPanier, ancienStatutId, nouveauStatutId, idUtilisateur)
+                VALUES (:order, :old, :new, :user)');
+            $history->execute([
+                'order' => $orderId,
+                'old' => $current['id'],
+                'new' => $targetStatusId,
+                'user' => $userId,
+            ]);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
     }
 
     public function getByUserId(int $userId): array
