@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars(app_language(), ENT_QUOTES, 'UTF-8') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau de bord - Vente</title>
+    <title><?= htmlspecialchars(t('dashboard.title'), ENT_QUOTES, 'UTF-8') ?> - Vente</title>
     <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body>
@@ -11,96 +11,104 @@
         <?php require __DIR__ . '/../inc/sidebar.php'; ?>
 
         <main class="admin-content">
-            <p class="admin-eyebrow">SUIVI DE L’ACTIVITÉ</p>
-            <h1>Tableau de bord</h1>
+            <p class="admin-eyebrow"><?= htmlspecialchars(t('dashboard.eyebrow'), ENT_QUOTES, 'UTF-8') ?></p>
+            <h1><?= htmlspecialchars(t('dashboard.title'), ENT_QUOTES, 'UTF-8') ?></h1>
 
             <form action="/dashboard" method="get" class="order-search-form">
                 <label class="order-search-field">
-                    Du
+                    <?= htmlspecialchars(t('dashboard.from'), ENT_QUOTES, 'UTF-8') ?>
                     <input type="date" name="date1" value="<?= htmlspecialchars($date1, ENT_QUOTES, 'UTF-8') ?>" required>
                 </label>
                 <label class="order-search-field">
-                    Au
+                    <?= htmlspecialchars(t('dashboard.to'), ENT_QUOTES, 'UTF-8') ?>
                     <input type="date" name="date2" value="<?= htmlspecialchars($date2, ENT_QUOTES, 'UTF-8') ?>" required>
                 </label>
                 <label class="order-search-field">
-                    Client
-                    <input type="search" name="client" value="<?= htmlspecialchars($client, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom du client">
+                    <?= htmlspecialchars(t('dashboard.client'), ENT_QUOTES, 'UTF-8') ?>
+                    <input type="search" name="client" value="<?= htmlspecialchars($client, ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars(t('dashboard.client_placeholder'), ENT_QUOTES, 'UTF-8') ?>">
                 </label>
-                <button type="submit" class="admin-button admin-button-primary">Filtrer les KPI</button>
-                <a class="admin-button" href="/dashboard">Aujourd’hui</a>
+                <button type="submit" class="admin-button admin-button-primary"><?= htmlspecialchars(t('dashboard.filter_kpis'), ENT_QUOTES, 'UTF-8') ?></button>
+                <a class="admin-button" href="/dashboard"><?= htmlspecialchars(t('dashboard.today'), ENT_QUOTES, 'UTF-8') ?></a>
             </form>
 
             <?php if (!empty($error)): ?>
                 <p class="form-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
 
-            <section class="dashboard-alerts" aria-label="Alertes du tableau de bord">
+            <?php if (!empty($notificationsEnabled)): ?>
+            <section class="dashboard-alerts" aria-label="<?= htmlspecialchars(t('dashboard.alerts'), ENT_QUOTES, 'UTF-8') ?>">
                 <?php $lowStockCount = (int) $alerts['low_stock']; ?>
                 <?php $overdueOrderCount = (int) $alerts['overdue_orders']; ?>
                 <a class="dashboard-alert-card" href="/produits?stockBas=1">
                     <span class="dashboard-alert-icon" aria-hidden="true">&#9888;</span>
                     <span>
-                        <strong>Stock bas</strong>
+                        <strong><?= htmlspecialchars(t('dashboard.low_stock'), ENT_QUOTES, 'UTF-8') ?></strong>
                         <span>
                             <?= $lowStockCount === 0
-                                ? 'Aucun produit sous son seuil.'
-                                : $lowStockCount . ($lowStockCount === 1 ? ' produit à réapprovisionner.' : ' produits à réapprovisionner.') ?>
+                                ? htmlspecialchars(t('dashboard.low_stock_none'), ENT_QUOTES, 'UTF-8')
+                                : htmlspecialchars(sprintf(
+                                    t($lowStockCount === 1 ? 'dashboard.low_stock_one' : 'dashboard.low_stock_many'),
+                                    $lowStockCount
+                                ), ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </span>
                 </a>
                 <a class="dashboard-alert-card" href="/admin/paniers?retard=1">
                     <span class="dashboard-alert-icon" aria-hidden="true">&#9888;</span>
                     <span>
-                        <strong>Commandes en retard</strong>
+                        <strong><?= htmlspecialchars(t('dashboard.overdue'), ENT_QUOTES, 'UTF-8') ?></strong>
                         <span>
                             <?= $overdueOrderCount === 0
-                                ? 'Aucune échéance dépassée.'
-                                : $overdueOrderCount . ($overdueOrderCount === 1 ? ' commande avec une échéance dépassée.' : ' commandes avec une échéance dépassée.') ?>
+                                ? htmlspecialchars(t('dashboard.overdue_none'), ENT_QUOTES, 'UTF-8')
+                                : htmlspecialchars(sprintf(
+                                    t($overdueOrderCount === 1 ? 'dashboard.overdue_one' : 'dashboard.overdue_many'),
+                                    $overdueOrderCount
+                                ), ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </span>
                 </a>
             </section>
+            <?php endif; ?>
 
-            <section class="kpi-grid" aria-label="Indicateurs pour la période choisie">
+            <section class="kpi-grid" aria-label="<?= htmlspecialchars(t('dashboard.kpis'), ENT_QUOTES, 'UTF-8') ?>">
                 <article class="kpi-card">
-                    <h2>Commandes</h2>
+                    <h2><?= htmlspecialchars(t('dashboard.kpi.orders'), ENT_QUOTES, 'UTF-8') ?></h2>
                     <p><?= (int) $kpis['nombre_commandes'] ?></p>
                 </article>
                 <article class="kpi-card">
-                    <h2>Chiffre d’affaires</h2>
+                    <h2><?= htmlspecialchars(t('dashboard.kpi.revenue'), ENT_QUOTES, 'UTF-8') ?></h2>
                     <p><?= number_format((float) $kpis['chiffre_affaires'], 0, ',', ' ') ?> Ar</p>
                 </article>
                 <article class="kpi-card">
-                    <h2>Panier moyen</h2>
+                    <h2><?= htmlspecialchars(t('dashboard.kpi.average'), ENT_QUOTES, 'UTF-8') ?></h2>
                     <p><?= number_format((float) $kpis['panier_moyen'], 0, ',', ' ') ?> Ar</p>
                 </article>
                 <article class="kpi-card">
-                    <h2>Articles vendus</h2>
+                    <h2><?= htmlspecialchars(t('dashboard.kpi.items'), ENT_QUOTES, 'UTF-8') ?></h2>
                     <p><?= (int) $kpis['quantite_vendue'] ?></p>
                 </article>
             </section>
 
             <div class="admin-page-header dashboard-orders-header">
                 <div>
-                    <p class="admin-eyebrow">COMMANDES FILTRÉES</p>
-                    <h2>Commandes récentes</h2>
+                    <p class="admin-eyebrow"><?= htmlspecialchars(t('dashboard.filtered_orders'), ENT_QUOTES, 'UTF-8') ?></p>
+                    <h2><?= htmlspecialchars(t('dashboard.recent_orders'), ENT_QUOTES, 'UTF-8') ?></h2>
                 </div>
-                <a class="admin-button admin-button-primary" href="/dashboard/commandes">Voir les commandes du jour</a>
+                <a class="admin-button admin-button-primary" href="/dashboard/commandes"><?= htmlspecialchars(t('dashboard.view_today'), ENT_QUOTES, 'UTF-8') ?></a>
             </div>
 
             <?php if (empty($orders)): ?>
-                <p>Aucune commande trouvée pour cette période.</p>
+                <p><?= htmlspecialchars(t('dashboard.no_orders'), ENT_QUOTES, 'UTF-8') ?></p>
             <?php else: ?>
                 <div class="cart-table-wrapper">
                     <table class="cart-table">
                         <thead>
                             <tr>
-                                <th scope="col">N° commande</th>
-                                <th scope="col">Client</th>
-                                <th scope="col">Date</th>
-                                <th scope="col">Articles</th>
-                                <th scope="col">Montant</th>
+                                <th scope="col"><?= htmlspecialchars(t('dashboard.table.number'), ENT_QUOTES, 'UTF-8') ?></th>
+                                <th scope="col"><?= htmlspecialchars(t('dashboard.table.customer'), ENT_QUOTES, 'UTF-8') ?></th>
+                                <th scope="col"><?= htmlspecialchars(t('dashboard.table.date'), ENT_QUOTES, 'UTF-8') ?></th>
+                                <th scope="col"><?= htmlspecialchars(t('dashboard.table.items'), ENT_QUOTES, 'UTF-8') ?></th>
+                                <th scope="col"><?= htmlspecialchars(t('dashboard.table.amount'), ENT_QUOTES, 'UTF-8') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -117,7 +125,11 @@
                     </table>
                 </div>
                 <p class="pagination-info">
-                    <?= count($orders) ?> commande<?= count($orders) > 1 ? 's' : '' ?> affichée<?= count($orders) > 1 ? 's' : '' ?> sur <?= (int) $total ?>.
+                    <?= htmlspecialchars(sprintf(
+                        t(count($orders) === 1 ? 'dashboard.orders_pagination_one' : 'dashboard.orders_pagination_many'),
+                        count($orders),
+                        (int) $total
+                    ), ENT_QUOTES, 'UTF-8') ?>
                 </p>
             <?php endif; ?>
         </main>

@@ -25,54 +25,54 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
     }
 }
 ?>
-<aside class="admin-sidebar" aria-label="Navigation principale">
+<aside class="admin-sidebar" lang="<?= htmlspecialchars(app_language(), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(t('nav.primary_navigation'), ENT_QUOTES, 'UTF-8') ?>">
     <a class="admin-brand" href="<?= $produitsUrl ?>">
         <span class="admin-brand-mark" aria-hidden="true">V</span>
         <span class="admin-brand-copy">
             <span class="admin-brand-name">VENTE</span>
-            <span class="admin-brand-caption">Gestion commerciale</span>
+            <span class="admin-brand-caption"><?= htmlspecialchars(t('nav.brand_caption'), ENT_QUOTES, 'UTF-8') ?></span>
         </span>
     </a>
 
     <nav class="admin-nav">
-        <p class="admin-nav-heading">Menu principal</p>
+        <p class="admin-nav-heading"><?= htmlspecialchars(t('nav.menu'), ENT_QUOTES, 'UTF-8') ?></p>
         <a class="admin-nav-link" href="<?= $produitsUrl ?>" <?= $isProduitsPage ? 'aria-current="page"' : '' ?>>
-            <span>Produits</span>
+            <span><?= htmlspecialchars(t('nav.products'), ENT_QUOTES, 'UTF-8') ?></span>
         </a>
 
         <?php if ($role === 1): ?>
             <a class="admin-nav-link" href="/dashboard" <?= $isDashboardPage ? 'aria-current="page"' : '' ?>>
-                <span>Tableau de bord</span>
+                <span><?= htmlspecialchars(t('nav.dashboard'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
             <a class="admin-nav-link" href="/admin/clients" <?= $isClientsPage ? 'aria-current="page"' : '' ?>>
-                <span>Clients</span>
+                <span><?= htmlspecialchars(t('nav.clients'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
             <a class="admin-nav-link" href="/admin/emails" <?= $isEmailChangesPage ? 'aria-current="page"' : '' ?>>
-                <span>Demandes e-mail</span>
+                <span><?= htmlspecialchars(t('nav.email_requests'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
             <a class="admin-nav-link" href="/admin/journal" <?= $isAuditPage ? 'aria-current="page"' : '' ?>>
-                <span>Journal d’audit</span>
+                <span><?= htmlspecialchars(t('nav.audit_log'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
             <a class="admin-nav-link" href="/admin/paniers" <?= $isCommandesPage ? 'aria-current="page"' : '' ?>>
-                <span>Commandes</span>
+                <span><?= htmlspecialchars(t('nav.orders'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
             <a class="admin-nav-link" href="/admin/corbeille" <?= $isTrashPage ? 'aria-current="page"' : '' ?>>
-                <span>Corbeille</span>
+                <span><?= htmlspecialchars(t('nav.trash'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
         <?php endif; ?>
 
         <?php if ($role === 1 || $role === 3): ?>
             <a class="admin-nav-link" href="/statistiques" <?= $isStatsPage ? 'aria-current="page"' : '' ?>>
-                <span>Statistiques</span>
+                <span><?= htmlspecialchars(t('nav.statistics'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
         <?php endif; ?>
 
         <?php if ($isClient): ?>
             <a class="admin-nav-link" href="/client/commandes" <?= $isClientCommandesPage ? 'aria-current="page"' : '' ?>>
-                <span>Mes commandes</span>
+                <span><?= htmlspecialchars(t('nav.my_orders'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
             <a class="admin-nav-link" href="/client/panier" <?= $isPanierPage ? 'aria-current="page"' : '' ?>>
-                <span>Panier</span>
+                <span><?= htmlspecialchars(t('nav.cart'), ENT_QUOTES, 'UTF-8') ?></span>
                 <?php if ($panierCount > 0): ?>
                     <span class="admin-nav-badge"><?= (int) $panierCount ?></span>
                 <?php endif; ?>
@@ -88,7 +88,7 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
             </span>
             <span class="admin-user-info">
                 <span class="admin-user-name"><?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?></span>
-                <span class="admin-user-caption">Mon compte</span>
+                <span class="admin-user-caption"><?= htmlspecialchars(t('nav.my_account'), ENT_QUOTES, 'UTF-8') ?></span>
             </span>
         </a>
         <form action="/logout" method="POST" class="admin-logout-form">
@@ -96,7 +96,7 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M10 17l5-5-5-5m5 5H3m9-9h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                <span>Déconnexion</span>
+                <span><?= htmlspecialchars(t('nav.logout'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
         </form>
     </div>

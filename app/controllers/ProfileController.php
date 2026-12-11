@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\Utilisateur;
 use app\models\HistoriqueEmail;
+use app\models\UserPreference;
 use Flight;
 use flight\Engine;
 
@@ -37,16 +38,16 @@ class ProfileController
         $errors = [];
 
         if ($values['nom'] === '') {
-            $errors['nom'] = 'Le nom est obligatoire.';
+            $errors['nom'] = t('profile.error_name');
         }
 
         $currentProfile = $this->getProfile();
         $emailChanged = strcasecmp($values['email'], (string) ($currentProfile['email'] ?? '')) !== 0;
 
         if (!filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+            $errors['email'] = t('profile.error_email');
         } elseif ($emailChanged && $profileModel->emailExistsForOtherUser($values['email'], $userId)) {
-            $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+            $errors['email'] = t('profile.error_email_taken');
         }
 
         if ($errors !== []) {
@@ -56,7 +57,7 @@ class ProfileController
 
         $emailHistory = new HistoriqueEmail(Flight::db());
         if ($emailChanged && !$emailHistory->requestChange($userId, $values['email'])) {
-            $errors['email'] = 'Cette adresse e-mail est déjà utilisée ou fait déjà l’objet d’une demande.';
+            $errors['email'] = t('profile.error_email_pending');
             $this->renderProfile($currentProfile, $values, $errors, [], null);
             return;
         }
@@ -67,8 +68,8 @@ class ProfileController
         $_SESSION['profile_flash'] = [
             'type' => 'success',
             'message' => $emailChanged
-                ? 'Votre nom a été mis à jour. La demande de changement d’adresse attend la validation de l’administrateur.'
-                : 'Vos informations ont été mises à jour.',
+                ? t('profile.profile_updated_email_pending')
+                : t('profile.profile_updated'),
         ];
 
         Flight::redirect('/profile');
@@ -83,15 +84,15 @@ class ProfileController
         $errors = [];
 
         if ($currentPassword === '') {
-            $errors['current_password'] = 'Veuillez saisir votre mot de passe actuel.';
+            $errors['current_password'] = t('profile.error_current_password_required');
         }
 
         if (strlen($newPassword) < 8) {
-            $errors['new_password'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+            $errors['new_password'] = t('profile.error_password_length');
         }
 
         if ($newPassword !== $confirmPassword) {
-            $errors['confirm_password'] = 'Les deux nouveaux mots de passe ne correspondent pas.';
+            $errors['confirm_password'] = t('profile.error_password_mismatch');
         }
 
         $profileModel = new Utilisateur(Flight::db());
@@ -101,7 +102,7 @@ class ProfileController
             $currentPassword,
             $newPassword
         )) {
-            $errors['current_password'] = 'Le mot de passe actuel est incorrect.';
+            $errors['current_password'] = t('profile.error_current_password');
         }
 
         if ($errors !== []) {
@@ -111,7 +112,7 @@ class ProfileController
 
         $_SESSION['profile_flash'] = [
             'type' => 'success',
-            'message' => 'Votre mot de passe a été modifié.',
+            'message' => t('profile.password_changed'),
         ];
 
         Flight::redirect('/profile');
@@ -123,8 +124,42 @@ class ProfileController
         $_SESSION['profile_flash'] = [
             'type' => $sent ? 'success' : 'error',
             'message' => $sent
-                ? 'Un nouveau lien de confirmation a été généré dans le journal d’envoi simulé.'
-                : 'Aucune demande approuvée n’attend de confirmation.',
+                ? t('profile.verification_resent')
+                : t('profile.no_verification_pending'),
+        ];
+        Flight::redirect('/profile');
+    }
+
+    public function updatePreferences(): void
+    {
+        $request = $this->app->request();
+        $languageValue = $request->data['language'] ?? null;
+        $notificationValue = $request->data['notifications_enabled'] ?? null;
+        $language = is_string($languageValue) ? $languageValue : '';
+        $notificationString = is_scalar($notificationValue) ? (string) $notificationValue : '';
+        $notificationsEnabled = filter_var($notificationString, FILTER_VALIDATE_INT);
+
+        if (
+            !in_array($language, ['fr', 'en'], true) ||
+            $notificationsEnabled === false ||
+            !in_array($notificationsEnabled, [0, 1], true)
+        ) {
+            $_SESSION['profile_flash'] = [
+                'type' => 'error',
+                'message' => t('profile.preferences_invalid'),
+            ];
+            Flight::redirect('/profile');
+            return;
+        }
+
+        (new UserPreference(Flight::db()))->saveForUser(
+            $this->getCurrentUserId(),
+            $language,
+            $notificationsEnabled === 1
+        );
+        $_SESSION['profile_flash'] = [
+            'type' => 'success',
+            'message' => t('profile.preferences_saved', $language),
         ];
         Flight::redirect('/profile');
     }
@@ -153,6 +188,7 @@ class ProfileController
             'passwordErrors' => $passwordErrors,
             'flash' => $flash,
             'pendingEmail' => (new HistoriqueEmail(Flight::db()))->pendingForUser($this->getCurrentUserId()),
+            'preferences' => (new UserPreference(Flight::db()))->getForUser($this->getCurrentUserId()),
         ]);
     }
 }
