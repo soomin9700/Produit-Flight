@@ -390,6 +390,13 @@ $router->group('', function(Router $router) use ($app) {
 		(new ProfileController($app))->update();
 	});
 
+	$router->post('/profile/preferences', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->updatePreferences();
+	});
+
 	$router->post('/profile/email-renvoi', function() use ($app) {
 		if (requireLogin() === false) {
 			return;

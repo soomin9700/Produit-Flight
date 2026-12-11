@@ -5,6 +5,7 @@ namespace app\controllers;
 use flight\Engine;
 use app\models\Panier;
 use app\models\Stock;
+use app\models\UserPreference;
 use Flight;
 
 class DashboardController {
@@ -31,10 +32,12 @@ class DashboardController {
         $error = $this->validateFilters($date1, $date2);
         $db = Flight::db();
         $panierModel = new Panier($db);
-        $alerts = [
+        $preferences = (new UserPreference($db))->getForUser((int) ($_SESSION['user']['id'] ?? 0));
+        $notificationsEnabled = (int) $preferences['notifications_enabled'] === 1;
+        $alerts = $notificationsEnabled ? [
             'low_stock' => (new Stock($db))->countLowStockProducts(),
             'overdue_orders' => $panierModel->countOverdueOrders(),
-        ];
+        ] : ['low_stock' => 0, 'overdue_orders' => 0];
         $kpis = [
             'nombre_commandes' => 0,
             'chiffre_affaires' => 0,
@@ -59,6 +62,7 @@ class DashboardController {
             'orders' => $orders,
             'total' => $total,
             'alerts' => $alerts,
+            'notificationsEnabled' => $notificationsEnabled,
         ]);
     }
 
@@ -109,10 +113,10 @@ class DashboardController {
     private function validateFilters(string $date1, string $date2): ?string
     {
         if (!$this->isValidDate($date1) || !$this->isValidDate($date2)) {
-            return 'Veuillez saisir une date valide.';
+            return t('dashboard.invalid_date');
         }
         if ($date1 > $date2) {
-            return 'La date de début doit précéder ou être égale à la date de fin.';
+            return t('dashboard.invalid_range');
         }
 
         return null;
