@@ -3,6 +3,7 @@
 use app\controllers\ApiExampleController;
 use app\controllers\DashboardController;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\middlewares\PostIdempotencyMiddleware;
 use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
@@ -412,4 +413,4 @@ $router->group('', function(Router $router) use ($app) {
 
 
 	
-}, [ SecurityHeadersMiddleware::class ]);
+}, [ SecurityHeadersMiddleware::class, PostIdempotencyMiddleware::class ]);
