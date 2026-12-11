@@ -46,7 +46,18 @@ class PanierProduit extends BaseModel
         $sql = "DELETE FROM {$this->table} WHERE idPanier = ? AND idProduit = ?";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$id['idPanier'], $id['idProduit']]);
-        return $stmt->rowCount();
+        $deleted = $stmt->rowCount();
+        if ($deleted > 0) {
+            $actorId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+            (new AuditLog($this->db))->enregistrer(
+                'SUPPRESSION_DEFINITIVE',
+                $actorId,
+                'Panier_Produit',
+                (int) $id['idProduit'],
+                'idPanier ' . (int) $id['idPanier']
+            );
+        }
+        return $deleted;
     }
 
     public function exists($id): bool

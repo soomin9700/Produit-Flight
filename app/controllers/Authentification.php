@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use flight\Engine;
 use app\models\Utilisateur;
+use app\models\AuditLog;
 
 use Flight;
 
@@ -30,6 +31,7 @@ class Authentification {
         $password = $request->data['password'] ?? '';
 
         if ($email === '' || $password === '') {
+            (new AuditLog(Flight::db()))->enregistrer('ECHEC_CONNEXION');
             $this->app->render('Auth/login', [
                 'title' => 'Authentification',
                 'email' => $email,
@@ -44,6 +46,13 @@ class Authentification {
         if ($result['success']) {
             $user = $result['user'];
             if (empty($user['email_verified_at'])) {
+                (new AuditLog(Flight::db()))->enregistrer(
+                    'ECHEC_CONNEXION',
+                    (int) $user['id'],
+                    'Utilisateur',
+                    (int) $user['id'],
+                    'Adresse e-mail non confirmée'
+                );
                 $this->app->render('Auth/login', [
                     'title' => 'Authentification',
                     'email' => $email,
@@ -63,6 +72,7 @@ class Authentification {
 
             Flight::redirect('/produits');
         } else {
+            (new AuditLog(Flight::db()))->enregistrer('ECHEC_CONNEXION');
             $this->app->render('Auth/login', [
                 'title' => 'Authentification',
                 'email' => $email,

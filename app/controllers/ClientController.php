@@ -198,8 +198,16 @@ class ClientController
 
         if ($idProduit !== false && $idProduit > 0) {
             $panier = $this->getPanier();
-            unset($panier[$idProduit]);
-            $_SESSION[self::CART_KEY] = $panier;
+            if (isset($panier[$idProduit])) {
+                unset($panier[$idProduit]);
+                $_SESSION[self::CART_KEY] = $panier;
+                (new \app\models\AuditLog(Flight::db()))->enregistrer(
+                    'SUPPRESSION_LOGIQUE',
+                    isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null,
+                    'PanierTemporaire',
+                    (int) $idProduit
+                );
+            }
         }
 
         Flight::redirect('/client/panier');

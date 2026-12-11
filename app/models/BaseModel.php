@@ -62,6 +62,12 @@ abstract class BaseModel
      */
     public function update($id, array $data): int
     {
+        $ancienRole = null;
+        if ($this->table === 'Utilisateur' && array_key_exists('idRole', $data)) {
+            $roleStmt = $this->db->prepare('SELECT idRole FROM Utilisateur WHERE id = ?');
+            $roleStmt->execute([$id]);
+            $ancienRole = $roleStmt->fetchColumn();
+        }
         $cols = array_keys($data);
         $sets = array_map(function ($c) {
             return "{$c} = ?"; }, $cols);
@@ -69,7 +75,21 @@ abstract class BaseModel
         $params = array_merge(array_values($data), [$id]);
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
-        return $stmt->rowCount();
+        $changed = $stmt->rowCount();
+        if (
+            $changed > 0 && $this->table === 'Utilisateur' && $ancienRole !== false &&
+            $ancienRole !== null && (int) $ancienRole !== (int) ($data['idRole'] ?? $ancienRole)
+        ) {
+            $actorId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+            (new AuditLog($this->db))->enregistrer(
+                'CHANGEMENT_ROLE',
+                $actorId,
+                'Utilisateur',
+                (int) $id,
+                'idRole ' . (int) $ancienRole . ' → ' . (int) $data['idRole']
+            );
+        }
+        return $changed;
     }
 
     /**
@@ -80,7 +100,17 @@ abstract class BaseModel
         $sql = "DELETE FROM {$this->table} WHERE {$this->pk} = ?";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$id]);
-        return $stmt->rowCount();
+        $deleted = $stmt->rowCount();
+        if ($deleted > 0 && is_scalar($id)) {
+            $actorId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+            (new AuditLog($this->db))->enregistrer(
+                'SUPPRESSION_DEFINITIVE',
+                $actorId,
+                (string) $this->table,
+                (int) $id
+            );
+        }
+        return $deleted;
     }
 
     /**

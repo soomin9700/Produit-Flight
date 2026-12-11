@@ -13,6 +13,7 @@ use app\controllers\ClientController;
 use app\controllers\CommandeController;
 use app\controllers\ProduitController;
 use app\controllers\ProfileController;
+use app\controllers\AuditController;
 use app\models\Users;
 use app\models\Categories;
 use app\models\Objets;
@@ -158,6 +159,13 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new AdminClientController($app))->index();
+	});
+
+	$router->get('/admin/journal', function() use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new AuditController($app))->index();
 	});
 
 	$router->get('/admin/emails', function() use ($app) {
