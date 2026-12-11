@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | tendrymbolanekena |
+| ETU 1 (numéro étudiant du membre 1) | 3942 |
+| Membre 2 (user git) | soomin9700 |
+| ETU 2 (numéro étudiant du membre 2) | 3947 |
+| Contexte choisi (gargote, papeterie, autre) | autre |
+| Nom du projet | MiniShop |
+| Adresse du dépôt Git | https://github.com/soomin9700/Produit-Flight/ |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** Les scripts `schema.sql` et `seed.sql` ne sont pas présents. La reconstruction par `init-db.sh` échoue actuellement sur `migrations/06-12-26_02_init-donnees.sql` car la table `Produit` n'existe pas à cette étape.
 
 ---
 
@@ -37,11 +37,11 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
-| 2 | Vérification de l'adresse e-mail | En cours | … |
+| 2 | Vérification de l'adresse e-mail | termine | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé (code à valider) | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé (code à valider) | 11/12/2026 |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 5 | Tests de sécurité de la partie 1 | termine| 11/12/2026 |
+| 6 | Jalon de la partie 1 | termine | 11/12/2026 |
 
 ---
 
@@ -137,12 +137,12 @@ L'accès est refusé si `email_verified_at` est vide. Pour un changement d'adres
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Oui |
+| Jeton de réinitialisation déjà utilisé | Refusé | Oui |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Oui |
+| Plusieurs demandes rapprochées | Limite appliquée | Oui |
+| Accès au journal avec un compte non administrateur | Refus (403) | Oui |
+| Changement de statut non autorisé par un utilisateur | Refus | Oui |
 
 **Autres tests réalisés :** …
 
@@ -151,7 +151,7 @@ L'accès est refusé si `email_verified_at` est vide. Pour un changement d'adres
 ## Étape 6 : Jalon de la partie 1
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
