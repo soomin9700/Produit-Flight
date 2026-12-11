@@ -7,6 +7,7 @@ use flight\Engine;
 use flight\net\Router;
 use app\controllers\Authentification;
 use app\controllers\PasswordResetController;
+use app\controllers\EmailVerificationController;
 use app\controllers\AdminClientController;
 use app\controllers\ClientController;
 use app\controllers\CommandeController;
@@ -30,6 +31,11 @@ function requireLogin() {
         Flight::redirect('/login');
         return false;
     }
+    if (array_key_exists('email_verified_at', $_SESSION['user']) && empty($_SESSION['user']['email_verified_at'])) {
+        unset($_SESSION['user']);
+        Flight::redirect('/login');
+        return false;
+    }
     return $_SESSION['user'];
 }
 
@@ -50,6 +56,7 @@ function requireRole($idRole) {
 	}
 	if (
 		empty($_SESSION['user']) ||
+		(array_key_exists('email_verified_at', $_SESSION['user']) && empty($_SESSION['user']['email_verified_at'])) ||
 		!in_array((int) $_SESSION['user']['idRole'], array_map('intval', (array) $idRole), true)
 	) {
 		Flight::redirect('/login');
@@ -87,6 +94,10 @@ $router->group('', function(Router $router) use ($app) {
 
 	$router->post('/reinitialiser-mot-de-passe', function() use ($app) {
 		(new PasswordResetController($app))->resetPassword();
+	});
+
+	$router->get('/verifier-email', function() use ($app) {
+		(new EmailVerificationController($app))->verify();
 	});
 
 	$router->post('/login', function() use ($app) {
@@ -133,6 +144,27 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new AdminClientController($app))->index();
+	});
+
+	$router->get('/admin/emails', function() use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new AdminClientController($app))->emailChanges();
+	});
+
+	$router->post('/admin/emails/@id/valider', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new AdminClientController($app))->reviewEmailChange((int) $id, true);
+	});
+
+	$router->post('/admin/emails/@id/refuser', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new AdminClientController($app))->reviewEmailChange((int) $id, false);
 	});
 
 	$router->get('/admin/paniers', function() use ($app) {
@@ -262,6 +294,13 @@ $router->group('', function(Router $router) use ($app) {
 			return;
 		}
 		(new ProfileController($app))->update();
+	});
+
+	$router->post('/profile/email-renvoi', function() use ($app) {
+		if (requireLogin() === false) {
+			return;
+		}
+		(new ProfileController($app))->resendEmailVerification();
 	});
 
 	$router->post('/profile/password', function() use ($app) {

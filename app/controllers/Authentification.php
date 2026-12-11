@@ -43,6 +43,14 @@ class Authentification {
 
         if ($result['success']) {
             $user = $result['user'];
+            if (empty($user['email_verified_at'])) {
+                $this->app->render('Auth/login', [
+                    'title' => 'Authentification',
+                    'email' => $email,
+                    'error' => 'Votre adresse e-mail doit être confirmée avant de vous connecter.',
+                ]);
+                return;
+            }
             unset($user['motDePasse']);
             session_regenerate_id(true);
             unset($_SESSION['panier_temp'], $_SESSION['panier_flash']);
