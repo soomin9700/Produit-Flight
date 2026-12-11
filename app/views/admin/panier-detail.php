@@ -17,6 +17,14 @@
                 <a class="admin-button" href="/admin/paniers">Retour aux commandes</a>
             </div>
 
+            <?php if (empty($panier['deleted_at'])): ?>
+                <form action="/admin/paniers/<?= (int) $panier['id'] ?>/corbeille" method="POST">
+                    <button class="admin-button" type="submit">Mettre la commande dans la corbeille</button>
+                </form>
+            <?php else: ?>
+                <p>Cette commande est dans la corbeille.</p>
+            <?php endif; ?>
+
             <p>
                 Client : <?= htmlspecialchars($panier['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?>
                 <span aria-hidden="true"> · </span>

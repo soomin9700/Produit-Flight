@@ -161,6 +161,13 @@ $router->group('', function(Router $router) use ($app) {
 		(new CommandeController($app))->moveToTrash((int) $id);
 	});
 
+	$router->post('/client/commandes/@id/restaurer', function($id) use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new CommandeController($app))->restoreForClient((int) $id);
+	});
+
 	$router->get('/admin/clients', function() use ($app) {
 		if (requireRole(1) === false) {
 			return;
@@ -209,6 +216,28 @@ $router->group('', function(Router $router) use ($app) {
 		}
 		(new CommandeController($app))->updateStatus((int) $id);
 	});
+
+	$router->post('/admin/paniers/@id/corbeille', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->moveToTrashByAdmin((int) $id);
+	});
+
+	$router->post('/admin/corbeille/commandes/@id/restaurer', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->restoreForAdmin((int) $id);
+	});
+
+	$router->post('/admin/corbeille/commandes/@id/supprimer-definitivement', function($id) use ($app) {
+		if (requireRole(1) === false) {
+			return;
+		}
+		(new CommandeController($app))->deletePermanentlyForAdmin((int) $id);
+	});
+
 	$router->get('/admin/corbeille', function() use ($app) {
 		if (requireRole(1) === false) {
 			return;

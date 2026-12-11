@@ -8,6 +8,7 @@ use app\models\Produit;
 use flight\Engine;
 use app\models\Panier;
 use app\models\PanierProduit;
+use app\models\Journal;
 use Flight;
 use Throwable;
 
@@ -131,7 +132,175 @@ class CommandeController
         }
 
         $this->flash('success', 'La commande a été déplacée dans votre corbeille.');
+        Flight::redirect('/client/commandes?corbeille=1');
+    }
+
+    public function moveToTrashByAdmin(int $id): void
+    {
+        if ((int) ($_SESSION['user']['idRole'] ?? 0) !== 1) {
+            Flight::halt(403, 'Accès interdit.');
+        }
+
+        $db = Flight::db();
+        $db->beginTransaction();
+        try {
+            $updated = (new Panier($db))->softDelete($id);
+            if ($updated === 1) {
+                (new Journal($db))->enregistrer(
+                    'mise_en_corbeille',
+                    'Panier',
+                    $id,
+                    'Commande #' . $id,
+                    (int) $_SESSION['user']['id']
+                );
+            }
+            $db->commit();
+        } catch (Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $exception;
+        }
+
+        if ($updated !== 1) {
+            Flight::halt(404, 'Commande introuvable.');
+        }
+
+        $_SESSION['corbeille_flash'] = [
+            'type' => 'success',
+            'message' => 'La commande a été déplacée dans la corbeille.',
+        ];
+        Flight::redirect('/admin/corbeille');
+    }
+
+    public function restoreForClient(int $id): void
+    {
+        if ((int) ($_SESSION['user']['idRole'] ?? 0) !== 2) {
+            Flight::halt(403, 'Accès interdit.');
+        }
+
+        $userId = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT);
+        if ($userId === false || $userId <= 0) {
+            Flight::halt(403, 'Session client invalide.');
+        }
+
+        $db = Flight::db();
+        $db->beginTransaction();
+        try {
+            $updated = (new Panier($db))->restoreForUser($id, $userId);
+            if ($updated === 1) {
+                (new Journal($db))->enregistrer(
+                    'restauration',
+                    'Panier',
+                    $id,
+                    'Commande #' . $id,
+                    $userId
+                );
+            }
+            $db->commit();
+        } catch (Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $exception;
+        }
+
+        if ($updated !== 1) {
+            Flight::halt(404, 'Commande introuvable dans votre corbeille.');
+        }
+
+        $this->flash('success', 'La commande a été restaurée.');
         Flight::redirect('/client/commandes');
+    }
+
+    public function restoreForAdmin(int $id): void
+    {
+        if ((int) ($_SESSION['user']['idRole'] ?? 0) !== 1) {
+            Flight::halt(403, 'Accès interdit.');
+        }
+
+        $db = Flight::db();
+        $paniers = new Panier($db);
+        $commande = $paniers->getDeletedByIdCpl($id);
+        if (empty($commande)) {
+            Flight::halt(404, 'Commande introuvable dans la corbeille.');
+        }
+
+        $db->beginTransaction();
+        try {
+            $updated = $paniers->restore($id);
+            if ($updated === 1) {
+                (new Journal($db))->enregistrer(
+                    'restauration',
+                    'Panier',
+                    $id,
+                    'Commande #' . $id,
+                    (int) $_SESSION['user']['id']
+                );
+            }
+            $db->commit();
+        } catch (Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $exception;
+        }
+
+        if ($updated !== 1) {
+            Flight::halt(404, 'Commande introuvable dans la corbeille.');
+        }
+
+        $_SESSION['corbeille_flash'] = [
+            'type' => 'success',
+            'message' => 'La commande a été restaurée.',
+        ];
+        Flight::redirect('/admin/corbeille');
+    }
+
+    public function deletePermanentlyForAdmin(int $id): void
+    {
+        if ((int) ($_SESSION['user']['idRole'] ?? 0) !== 1) {
+            Flight::halt(403, 'Accès interdit.');
+        }
+
+        $db = Flight::db();
+        $paniers = new Panier($db);
+        $commande = $paniers->getDeletedByIdCpl($id);
+        if (empty($commande)) {
+            Flight::halt(404, 'Commande introuvable dans la corbeille.');
+        }
+
+        $db->beginTransaction();
+        try {
+            (new Journal($db))->enregistrer(
+                'suppression_definitive',
+                'Panier',
+                $id,
+                'Commande #' . $id,
+                (int) $_SESSION['user']['id']
+            );
+            $deleted = $paniers->deletePermanently($id);
+            if ($deleted === 1) {
+                $db->commit();
+            } else {
+                $db->rollBack();
+            }
+        } catch (Throwable $exception) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $exception;
+        }
+
+        if ($deleted !== 1) {
+            Flight::halt(404, 'Commande introuvable dans la corbeille.');
+        }
+
+        $_SESSION['corbeille_flash'] = [
+            'type' => 'success',
+            'message' => 'La commande et ses lignes de détail ont été supprimées définitivement.',
+        ];
+        Flight::redirect('/admin/corbeille');
     }
 
     public function show(int $id): void

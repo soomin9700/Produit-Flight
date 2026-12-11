@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\Journal;
+use app\models\Panier;
 use app\models\Produit;
 use flight\Engine;
 use Flight;
@@ -26,6 +27,7 @@ class CorbeilleController
 
         $this->app->render('admin/corbeille', [
             'produits' => (new Produit(Flight::db()))->getTrash(),
+            'commandes' => (new Panier(Flight::db()))->getTrash(),
             'flash' => $flash,
             'cspNonce' => $this->app->get('csp_nonce'),
         ]);

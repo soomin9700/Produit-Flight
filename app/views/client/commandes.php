@@ -16,7 +16,7 @@
                 <div>
                     <h1><?= !empty($showTrash) ? 'Corbeille de mes commandes' : 'Mes commandes' ?></h1>
                     <p><?= !empty($showTrash)
-                        ? 'Les commandes de cette corbeille restent accessibles aux administrateurs.'
+                        ? 'Vous pouvez consulter et restaurer vos commandes. Les administrateurs peuvent également les consulter.'
                         : 'Consultez l’historique de vos commandes et leur contenu.' ?></p>
                 </div>
                 <a class="admin-button" href="/client/commandes<?= !empty($showTrash) ? '' : '?corbeille=1' ?>">
@@ -77,7 +77,11 @@
                                         <a class="admin-button admin-button-primary" href="/client/commandes/<?= (int) $panier['id'] ?>">
                                             Voir ma commande
                                         </a>
-                                        <?php if (empty($showTrash) && (int) ($_SESSION['user']['idRole'] ?? 0) === 2): ?>
+                                        <?php if (!empty($showTrash) && (int) ($_SESSION['user']['idRole'] ?? 0) === 2): ?>
+                                            <form action="/client/commandes/<?= (int) $panier['id'] ?>/restaurer" method="POST">
+                                                <button class="admin-button admin-button-primary" type="submit">Restaurer</button>
+                                            </form>
+                                        <?php elseif (empty($showTrash) && (int) ($_SESSION['user']['idRole'] ?? 0) === 2): ?>
                                             <form action="/client/commandes/<?= (int) $panier['id'] ?>/corbeille" method="POST">
                                                 <button class="admin-button" type="submit">Mettre dans la corbeille</button>
                                             </form>
