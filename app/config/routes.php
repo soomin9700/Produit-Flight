@@ -111,6 +111,20 @@ $router->group('', function(Router $router) use ($app) {
 		(new ClientController($app))->panier();
 	});
 
+	$router->get('/client/commandes', function() use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new CommandeController($app))->index();
+	});
+
+	$router->get('/client/commandes/@id', function($id) use ($app) {
+		if (requireRole(2) === false) {
+			return;
+		}
+		(new CommandeController($app))->show((int) $id);
+	});
+
 	$router->get('/admin/clients', function() use ($app) {
 		if (requireRole(1) === false) {
 			return;
