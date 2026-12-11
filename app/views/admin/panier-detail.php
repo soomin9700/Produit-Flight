@@ -29,6 +29,9 @@
                 Client : <?= htmlspecialchars($panier['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?>
                 <span aria-hidden="true"> · </span>
                 Date : <?= htmlspecialchars($panier['daty'], ENT_QUOTES, 'UTF-8') ?>
+            </p>
+            <p>
+                Échéance : <?= htmlspecialchars($panier['dateEcheance'] ?? 'Non définie', ENT_QUOTES, 'UTF-8') ?>
                 <span aria-hidden="true"> · </span>
                 Statut : <?= htmlspecialchars($panier['statut_commande'] ?? 'Non défini', ENT_QUOTES, 'UTF-8') ?>
             </p>

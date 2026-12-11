@@ -34,6 +34,7 @@ class CommandeController
         $date1 = trim($request->query['date1'] ?? '');
         $date2 = trim($request->query['date2'] ?? '');
         $showTrash = $role === 2 && ($request->query['corbeille'] ?? '') === '1';
+        $showOverdue = $role === 1 && ($request->query['retard'] ?? '') === '1';
         if ($role === 2) {
             $idUtilisateur = filter_var($_SESSION['user']['id'] ?? null, FILTER_VALIDATE_INT);
             if ($idUtilisateur === false || $idUtilisateur <= 0) {
@@ -57,9 +58,9 @@ class CommandeController
         $panierModel = new Panier(Flight::db());
         $dateDebut = $date1 !== '' ? $date1 : null;
         $dateFin = $date2 !== '' ? $date2 : null;
-        $deletedFilter = $role === 2 ? $showTrash : null;
+        $deletedFilter = $role === 2 ? $showTrash : ($showOverdue ? false : null);
         $total = $error === null
-            ? $panierModel->countRecherche($dateDebut, $dateFin, $idUtilisateur, $deletedFilter)
+            ? $panierModel->countRecherche($dateDebut, $dateFin, $idUtilisateur, $deletedFilter, $showOverdue)
             : 0;
         $pages = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = max(1, filter_var($request->query['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1);
@@ -71,7 +72,8 @@ class CommandeController
                 $idUtilisateur,
                 self::PAGE_SIZE,
                 ($page - 1) * self::PAGE_SIZE,
-                $deletedFilter
+                $deletedFilter,
+                $showOverdue
             )
             : [];
 
@@ -91,6 +93,7 @@ class CommandeController
             'idUtilisateur' => $idUtilisateur,
             'selectedClient' => $selectedClient,
             'showTrash' => $showTrash,
+            'showOverdue' => $showOverdue,
             'flash' => $this->consumeFlash(),
         ]);
     }
