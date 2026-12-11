@@ -27,7 +27,6 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
 }
 ?>
 <aside class="admin-sidebar" aria-label="Navigation principale">
-<aside class="admin-sidebar" lang="<?= htmlspecialchars(app_language(), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(t('nav.primary_navigation'), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="/css/offline-forms.css">
     <script src="/js/offline-forms.js" defer nonce="<?= htmlspecialchars((string) $offlineFormsNonce, ENT_QUOTES, 'UTF-8') ?>"></script>
     <a class="admin-brand" href="<?= $produitsUrl ?>">

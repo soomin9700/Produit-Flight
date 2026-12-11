@@ -28,7 +28,13 @@ Puis définis dans la section `database` de `app/config/config.php` :
 'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'database' . $ds . 'vente.sqlite',
 ```
 
-Les évolutions du schéma sont décrites dans `migrations/`. Le script `init-db.sh` supprime la base SQLite existante avant de la reconstruire : ne le lance pas si tu veux conserver tes données. La reconstruction complète échoue actuellement sur `migrations/06-12-26_02_init-donnees.sql` (`no such table: main.Produit`); la base fournie est déjà initialisée.
+Pour reconstruire la base de démonstration depuis la racine du projet :
+
+```bash
+./init-db.sh
+```
+
+Le script crée une base temporaire à partir de `schema.sql` et `seed.sql`, vérifie son intégrité et ses clés étrangères, puis remplace `database/vente.sqlite` uniquement si les vérifications réussissent. Une reconstruction réussie remplace les données de la base existante : sauvegarde-la d'abord si tu veux les conserver. Les fichiers de `migrations/` documentent l'évolution historique du schéma; ils ne sont pas rejoués directement par le script d'initialisation.
 
 ## Lancement
 
