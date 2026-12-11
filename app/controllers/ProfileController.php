@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\Utilisateur;
+use app\models\HistoriqueEmail;
 use Flight;
 use flight\Engine;
 
@@ -39,9 +40,12 @@ class ProfileController
             $errors['nom'] = 'Le nom est obligatoire.';
         }
 
+        $currentProfile = $this->getProfile();
+        $emailChanged = strcasecmp($values['email'], (string) ($currentProfile['email'] ?? '')) !== 0;
+
         if (!filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
-        } elseif ($profileModel->emailExistsForOtherUser($values['email'], $userId)) {
+        } elseif ($emailChanged && $profileModel->emailExistsForOtherUser($values['email'], $userId)) {
             $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
@@ -50,12 +54,21 @@ class ProfileController
             return;
         }
 
-        $profileModel->updateProfile($userId, $values['nom'], $values['email']);
+        $emailHistory = new HistoriqueEmail(Flight::db());
+        if ($emailChanged && !$emailHistory->requestChange($userId, $values['email'])) {
+            $errors['email'] = 'Cette adresse e-mail est déjà utilisée ou fait déjà l’objet d’une demande.';
+            $this->renderProfile($currentProfile, $values, $errors, [], null);
+            return;
+        }
+
+        // L’adresse active reste inchangée jusqu’à l’approbation admin et la confirmation.
+        $profileModel->updateProfile($userId, $values['nom'], (string) $currentProfile['email']);
         $_SESSION['user']['nom'] = $values['nom'];
-        $_SESSION['user']['email'] = $values['email'];
         $_SESSION['profile_flash'] = [
             'type' => 'success',
-            'message' => 'Vos informations ont été mises à jour.',
+            'message' => $emailChanged
+                ? 'Votre nom a été mis à jour. La demande de changement d’adresse attend la validation de l’administrateur.'
+                : 'Vos informations ont été mises à jour.',
         ];
 
         Flight::redirect('/profile');
@@ -104,6 +117,18 @@ class ProfileController
         Flight::redirect('/profile');
     }
 
+    public function resendEmailVerification(): void
+    {
+        $sent = (new HistoriqueEmail(Flight::db()))->resend($this->getCurrentUserId());
+        $_SESSION['profile_flash'] = [
+            'type' => $sent ? 'success' : 'error',
+            'message' => $sent
+                ? 'Un nouveau lien de confirmation a été généré dans le journal d’envoi simulé.'
+                : 'Aucune demande approuvée n’attend de confirmation.',
+        ];
+        Flight::redirect('/profile');
+    }
+
     private function getCurrentUserId(): int
     {
         return (int) ($_SESSION['user']['id'] ?? 0);
@@ -127,6 +152,7 @@ class ProfileController
             'profileErrors' => $profileErrors,
             'passwordErrors' => $passwordErrors,
             'flash' => $flash,
+            'pendingEmail' => (new HistoriqueEmail(Flight::db()))->pendingForUser($this->getCurrentUserId()),
         ]);
     }
 }

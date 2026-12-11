@@ -25,6 +25,18 @@
             <?php else: ?>
                 <section class="profile-section">
                     <h2>Informations personnelles</h2>
+                    <p>Adresse active : <?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></p>
+                    <?php if (!empty($pendingEmail)): ?>
+                        <p role="status">
+                            <?= htmlspecialchars($pendingEmail['email'], ENT_QUOTES, 'UTF-8') ?> —
+                            <?= htmlspecialchars($pendingEmail['etatLibelle'], ENT_QUOTES, 'UTF-8') ?>.
+                        </p>
+                        <?php if ($pendingEmail['etat'] === 'attente_confirmation'): ?>
+                            <form method="post" action="/profile/email-renvoi">
+                                <button class="admin-button" type="submit">Renvoyer le lien de confirmation</button>
+                            </form>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <form class="product-form" method="post" action="/profile">
                         <label>
                             Nom
@@ -61,6 +73,7 @@
 
                         <button class="admin-button admin-button-primary" type="submit">Enregistrer les modifications</button>
                     </form>
+                    <p>Un changement d’adresse reste en attente de l’approbation d’un administrateur, puis de la confirmation du lien envoyé à la nouvelle adresse. L’adresse active reste inchangée jusque-là.</p>
                 </section>
 
                 <section class="profile-section">

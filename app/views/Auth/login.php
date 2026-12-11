@@ -19,13 +19,13 @@
             <form id="loginForm" action="/login" method="post" novalidate>
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" value="admin@example.com" id="email" name="email" placeholder="votre@email.com" autocomplete="username" required>
+                    <input type="email" value="<?= htmlspecialchars($email ?? '', ENT_QUOTES, 'UTF-8') ?>" id="email" name="email" placeholder="votre@email.com" autocomplete="username" required>
                     <span class="error-message" id="emailError"></span>
                 </div>
                 
                 <div class="form-group">
                     <label for="password">Mot de passe</label>
-                    <input type="password" id="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" value="Admin123!" required>
+                    <input type="password" id="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
                     <span class="error-message" id="passwordError"></span>
                 </div>
                 
