@@ -167,17 +167,104 @@ class Panier extends BaseModel
         return $stmt->fetch() ?: [];
     }
 
+    public function getTrash(): array
+    {
+        $query = "SELECT p.*, u.nom AS utilisateur_nom, s.libelle AS statut_commande
+                  FROM Panier p
+                  JOIN Utilisateur u ON p.idUtilisateur = u.id
+                  LEFT JOIN StatutCommande s ON s.id = p.idStatut
+                  WHERE p.deleted_at IS NOT NULL
+                  ORDER BY p.deleted_at DESC, p.id DESC";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    public function getDeletedByIdCpl(int $id): array
+    {
+        $query = "SELECT p.*, u.nom AS utilisateur_nom, s.libelle AS statut_commande
+                  FROM Panier p
+                  JOIN Utilisateur u ON p.idUtilisateur = u.id
+                  LEFT JOIN StatutCommande s ON s.id = p.idStatut
+                  WHERE p.id = ? AND p.deleted_at IS NOT NULL
+                  LIMIT 1";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([$id]);
+
+        return $stmt->fetch() ?: [];
+    }
+
+    public function softDelete(int $id): int
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE Panier SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL'
+        );
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount();
+    }
+
+    public function softDeleteForUser(int $id, int $userId): int
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE Panier
+             SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND idUtilisateur = ? AND deleted_at IS NULL'
+        );
+        $stmt->execute([$id, $userId]);
+
+        return $stmt->rowCount();
+    }
+
+    public function restore(int $id): int
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE Panier SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL'
+        );
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount();
+    }
+
+    public function restoreForUser(int $id, int $userId): int
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE Panier SET deleted_at = NULL WHERE id = ? AND idUtilisateur = ? AND deleted_at IS NOT NULL'
+        );
+        $stmt->execute([$id, $userId]);
+
+        return $stmt->rowCount();
+    }
+
+    public function deletePermanently(int $id): int
+    {
+        $stmt = $this->db->prepare('DELETE FROM Panier_Produit WHERE idPanier = ?');
+        $stmt->execute([$id]);
+
+        $stmt = $this->db->prepare('DELETE FROM HistoriqueStatutCommande WHERE idPanier = ?');
+        $stmt->execute([$id]);
+
+        $stmt = $this->db->prepare('DELETE FROM Panier WHERE id = ? AND deleted_at IS NOT NULL');
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount();
+    }
+
     public function recherche(
         $date1 = null,
         $date2 = null,
         $idUtilisateur = null,
         int $limit = 0,
-        int $offset = 0
+        int $offset = 0,
+        ?bool $deleted = null,
+        bool $onlyOverdue = false
     ): array
     {
-        $sql = "SELECT p.*, u.nom AS utilisateur_nom
+        $sql = "SELECT p.*, u.nom AS utilisateur_nom, s.libelle AS statut_commande
                 FROM Panier p
                 JOIN Utilisateur u ON p.idUtilisateur = u.id
+                LEFT JOIN StatutCommande s ON s.id = p.idStatut
                 WHERE 1=1";
         $params = [];
 
@@ -193,6 +280,12 @@ class Panier extends BaseModel
             $sql .= " AND p.idUtilisateur = ?";
             $params[] = $idUtilisateur;
         }
+        if ($deleted !== null) {
+            $sql .= $deleted ? ' AND p.deleted_at IS NOT NULL' : ' AND p.deleted_at IS NULL';
+        }
+        if ($onlyOverdue) {
+            $sql .= $this->overdueOrdersCondition();
+        }
 
         $sql .= " ORDER BY p.daty DESC";
         if ($limit > 0) {
@@ -206,7 +299,13 @@ class Panier extends BaseModel
         return $stmt->fetchAll();
     }
 
-    public function countRecherche($date1 = null, $date2 = null, $idUtilisateur = null): int
+    public function countRecherche(
+        $date1 = null,
+        $date2 = null,
+        $idUtilisateur = null,
+        ?bool $deleted = null,
+        bool $onlyOverdue = false
+    ): int
     {
         $sql = "SELECT COUNT(*)
                 FROM Panier p
@@ -225,10 +324,38 @@ class Panier extends BaseModel
             $sql .= " AND p.idUtilisateur = ?";
             $params[] = $idUtilisateur;
         }
+        if ($deleted !== null) {
+            $sql .= $deleted ? ' AND p.deleted_at IS NOT NULL' : ' AND p.deleted_at IS NULL';
+        }
+        if ($onlyOverdue) {
+            $sql .= $this->overdueOrdersCondition();
+        }
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
+    }
+
+    public function countOverdueOrders(): int
+    {
+        $stmt = $this->db->query(
+            'SELECT COUNT(*) FROM Panier p WHERE 1 = 1' . $this->overdueOrdersCondition()
+        );
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    private function overdueOrdersCondition(): string
+    {
+        return " AND p.deleted_at IS NULL
+                 AND p.dateEcheance IS NOT NULL
+                 AND p.dateEcheance <= CURRENT_TIMESTAMP
+                 AND NOT EXISTS (
+                     SELECT 1
+                     FROM StatutCommande statut_final
+                     WHERE statut_final.id = p.idStatut
+                       AND statut_final.code IN ('livree', 'annulee')
+                 )";
     }
 
     public function getDashboardKpis(?string $date1, ?string $date2, string $client = ''): array

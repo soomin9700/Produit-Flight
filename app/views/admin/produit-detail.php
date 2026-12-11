@@ -81,6 +81,11 @@ $retourLabel = $isClient ? 'Continuer mes achats' : ($isVisiteur ? 'Retour à l�
                         <?php if ($canManageProducts): ?>
                             <a class="admin-button admin-button-primary" href="/produits/<?= (int) $produit['id'] ?>/modifier">Modifier</a>
                         <?php endif; ?>
+                        <?php if ($userRole === 1): ?>
+                            <form action="/produits/<?= (int) $produit['id'] ?>/supprimer" method="POST">
+                                <button class="admin-button" type="submit">Déplacer dans la corbeille</button>
+                            </form>
+                        <?php endif; ?>
                         <a class="admin-button product-detail-back-button" href="<?= $retourUrl ?>"><?= $retourLabel ?></a>
                     </div>
                 </div>

@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\Categories;
 use app\models\Etat;
 use app\models\Produit;
+use app\models\Stock;
 use flight\Engine;
 use Flight;
 
@@ -21,11 +22,21 @@ class ProduitController
 
     public function index(): void
     {
-        $products = (new Produit(Flight::db()))->getAllCpl();
+        $stockBasValue = $this->app->request()->query['stockBas'] ?? '';
+        $stockBas = is_scalar($stockBasValue) && (string) $stockBasValue === '1';
+        if ($stockBas && (int) ($_SESSION['user']['idRole'] ?? 0) !== 1) {
+            Flight::halt(403, 'Accès interdit.');
+        }
+
+        $db = Flight::db();
+        $products = $stockBas
+            ? (new Stock($db))->getLowStockProducts()
+            : (new Produit($db))->getAllCpl();
         $this->app->render('admin/home', [
             'produits' => $products,
-            'categories' => (new Categories(Flight::db()))->getAll(),
-            'etats' => (new Etat(Flight::db()))->getAll(),
+            'categories' => (new Categories($db))->getAll(),
+            'etats' => (new Etat($db))->getAll(),
+            'stockBas' => $stockBas,
         ]);
     }
 

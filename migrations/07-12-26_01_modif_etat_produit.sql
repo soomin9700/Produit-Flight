@@ -2,6 +2,11 @@ PRAGMA foreign_keys = OFF;
 
 BEGIN TRANSACTION;
 
+CREATE TEMP TABLE Produit_etat_migration AS
+SELECT id AS idProduit, idEtat
+FROM Produit
+WHERE idEtat IS NOT NULL;
+
 -- 1. Créer une nouvelle table sans idEtat
 CREATE TABLE Produit_new (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,4 +46,6 @@ CREATE TABLE Produit_etat (
 
 INSERT INTO Produit_etat (idProduit, idEtat)
 SELECT idProduit, idEtat
-from Produit;
+FROM Produit_etat_migration;
+
+DROP TABLE Produit_etat_migration;

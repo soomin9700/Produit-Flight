@@ -14,12 +14,26 @@
             <p class="admin-eyebrow">ESPACE CLIENT / COMMANDES</p>
             <div class="admin-page-header">
                 <div>
-                    <h1>Mes commandes</h1>
-                    <p>Consultez l’historique de vos commandes et leur contenu.</p>
+                    <h1><?= !empty($showTrash) ? 'Corbeille de mes commandes' : 'Mes commandes' ?></h1>
+                    <p><?= !empty($showTrash)
+                        ? 'Vous pouvez consulter et restaurer vos commandes. Les administrateurs peuvent également les consulter.'
+                        : 'Consultez l’historique de vos commandes et leur contenu.' ?></p>
                 </div>
+                <a class="admin-button" href="/client/commandes<?= !empty($showTrash) ? '' : '?corbeille=1' ?>">
+                    <?= !empty($showTrash) ? 'Mes commandes actives' : 'Voir ma corbeille' ?>
+                </a>
             </div>
 
+            <?php if (!empty($flash)): ?>
+                <p class="<?= $flash['type'] === 'error' ? 'form-error' : 'form-success' ?>" role="status">
+                    <?= htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8') ?>
+                </p>
+            <?php endif; ?>
+
             <form action="/client/commandes" method="GET" class="order-search-form">
+                <?php if (!empty($showTrash)): ?>
+                    <input type="hidden" name="corbeille" value="1">
+                <?php endif; ?>
                 <label class="order-search-field">
                     Du
                     <input type="date" name="date1" value="<?= htmlspecialchars($date1 ?? '', ENT_QUOTES, 'UTF-8') ?>">
@@ -29,7 +43,7 @@
                     <input type="date" name="date2" value="<?= htmlspecialchars($date2 ?? '', ENT_QUOTES, 'UTF-8') ?>">
                 </label>
                 <button type="submit" class="admin-button admin-button-primary">Rechercher</button>
-                <a class="admin-button" href="/client/commandes">Réinitialiser</a>
+                <a class="admin-button" href="/client/commandes<?= !empty($showTrash) ? '?corbeille=1' : '' ?>">Réinitialiser</a>
             </form>
 
             <?php if (!empty($error)): ?>
@@ -38,9 +52,11 @@
 
             <?php if (empty($paniers)): ?>
                 <section class="cart-empty-state">
-                    <h2>Aucune commande trouvée</h2>
-                    <p>Les commandes validées depuis votre panier apparaîtront ici.</p>
-                    <a class="admin-button admin-button-primary" href="/client/produits">Découvrir les produits</a>
+                    <h2><?= !empty($showTrash) ? 'Votre corbeille est vide' : 'Aucune commande trouvée' ?></h2>
+                    <?php if (empty($showTrash)): ?>
+                        <p>Les commandes validées depuis votre panier apparaîtront ici.</p>
+                        <a class="admin-button admin-button-primary" href="/client/produits">Découvrir les produits</a>
+                    <?php endif; ?>
                 </section>
             <?php else: ?>
                 <div class="cart-table-wrapper">
@@ -49,7 +65,7 @@
                             <tr>
                                 <th scope="col">N° commande</th>
                                 <th scope="col">Date</th>
-                                <th scope="col">Détail</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -61,6 +77,15 @@
                                         <a class="admin-button admin-button-primary" href="/client/commandes/<?= (int) $panier['id'] ?>">
                                             Voir ma commande
                                         </a>
+                                        <?php if (!empty($showTrash) && (int) ($_SESSION['user']['idRole'] ?? 0) === 2): ?>
+                                            <form action="/client/commandes/<?= (int) $panier['id'] ?>/restaurer" method="POST">
+                                                <button class="admin-button admin-button-primary" type="submit">Restaurer</button>
+                                            </form>
+                                        <?php elseif (empty($showTrash) && (int) ($_SESSION['user']['idRole'] ?? 0) === 2): ?>
+                                            <form action="/client/commandes/<?= (int) $panier['id'] ?>/corbeille" method="POST">
+                                                <button class="admin-button" type="submit">Mettre dans la corbeille</button>
+                                            </form>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
