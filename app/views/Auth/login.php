@@ -35,7 +35,7 @@
                         <span class="checkmark"></span>
                         Se souvenir de moi
                     </label>
-                    <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+                    <a href="/mot-de-passe-oublie" class="forgot-password">Mot de passe oublié ?</a>
                 </div>
                 
                 <button type="submit" class="login-btn">Se connecter</button>
