@@ -6,6 +6,7 @@ $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
 $isClientsPage = strpos($currentPath, '/admin/clients') === 0;
 $isEmailChangesPage = strpos($currentPath, '/admin/emails') === 0;
 $isCommandesPage = strpos($currentPath, '/admin/paniers') === 0;
+$isClientCommandesPage = strpos($currentPath, '/client/commandes') === 0;
 $isProduitsPage = $isClient
     ? strpos($currentPath, '/client/produits') === 0
     : (strpos($currentPath, '/produits') === 0 || $currentPath === '/recherche');
@@ -59,6 +60,9 @@ if ($isClient && !empty($_SESSION['panier_temp']) && is_array($_SESSION['panier_
         <?php endif; ?>
 
         <?php if ($isClient): ?>
+            <a class="admin-nav-link" href="/client/commandes" <?= $isClientCommandesPage ? 'aria-current="page"' : '' ?>>
+                <span>Mes commandes</span>
+            </a>
             <a class="admin-nav-link" href="/client/panier" <?= $isPanierPage ? 'aria-current="page"' : '' ?>>
                 <span>Panier</span>
                 <?php if ($panierCount > 0): ?>

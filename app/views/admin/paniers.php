@@ -52,7 +52,6 @@
                         <thead>
                             <tr>
                                 <th scope="col">N° panier</th>
-                                <th scope="col">Client</th>
                                 <th scope="col">Date</th>
                                 <th scope="col">Détail</th>
                             </tr>
@@ -61,7 +60,6 @@
                             <?php foreach ($paniers as $panier): ?>
                                 <tr>
                                     <td>#<?= (int) $panier['id'] ?></td>
-                                    <td><?= htmlspecialchars($panier['utilisateur_nom'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($panier['daty'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td>
                                         <a class="admin-button admin-button-primary" href="/admin/paniers/<?= (int) $panier['id'] ?>">

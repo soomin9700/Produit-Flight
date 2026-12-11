@@ -41,6 +41,19 @@ class Panier extends BaseModel
         return $stmt->fetchAll();
     }
 
+    public function getByIdForUser(int $id, int $userId): array
+    {
+        $query = "SELECT p.*, u.nom AS utilisateur_nom
+                  FROM Panier p
+                  JOIN Utilisateur u ON p.idUtilisateur = u.id
+                  WHERE p.id = ? AND p.idUtilisateur = ?
+                  LIMIT 1";
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([$id, $userId]);
+
+        return $stmt->fetch() ?: [];
+    }
+
     public function recherche(
         $date1 = null,
         $date2 = null,
