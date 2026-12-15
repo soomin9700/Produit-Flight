@@ -129,12 +129,12 @@ itu@itu-FMVNE7H1E:~/N/s5/MrRojo/Produit-Flight/database$
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | compatible | elle ne casse pas car elle n est qu un getters donc ils ignorent son existance  |
+| 2 | Renommer `date_cmd` en `date_commande` | cassant | 	Les clients qui attendent date_cmd ne trouveront plus cette propriété.|
+| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant | car dans le front lorsqu on entre le montant alors il ne trouve pas le montant |
+| 4 | Ajouter le paramètre facultatif `?statut=` | compatible | elle est facultatif donc  |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | cassant | car dans le front il n ya pas de data c est qui cause un variable undefinied |
+| 6 | Renvoyer 404 au lieu d'une liste vide | cassant | car dans le front il porrait verifier la taille du table |
 
 ---
 
