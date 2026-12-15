@@ -4,6 +4,7 @@ namespace app\api\v1;
 
 use app\models\Panier;
 use Flight;
+use Reponse;
 
 class CommandeControllerV1
 {
@@ -18,7 +19,7 @@ class CommandeControllerV1
     {
         $commande = (new Panier(Flight::db()))->getByIdCpl($id);
         if (!$commande) {
-            Flight::json(['error' => 'Commande introuvable'], 404);
+            Reponse::erreur('Commande introuvable', 404);
             return;
         }
 
@@ -27,58 +28,62 @@ class CommandeControllerV1
 
     public static function creer(): void
     {
-        $data = self::lireJson();
+        // $data = self::lireJson();
+        $data = json_decode(Flight::request()->getBody(), true);
         if ($data === null) {
             return;
         }
 
-        if (!isset($data['idUtilisateur']) || !is_numeric($data['idUtilisateur']) || (int) $data['idUtilisateur'] < 1) {
-            Flight::json(['error' => 'Le champ idUtilisateur est obligatoire et doit être un entier positif'], 400);
+        $erreurs = Panier::valider($data);
+
+        if ($erreurs !== []) {
+            $message = '';
+
+            foreach ($erreurs as $champ => $erreur) {
+                if ($message !== '') {
+                    $message .= '; ';
+                }
+
+                $message .= $champ . ' : ' . $erreur;
+            }
+
+            Reponse::erreur($message, 400);
             return;
         }
 
         $data = self::filtrerChamps($data);
-        try {
-            $id = (new Panier(Flight::db()))->create($data);
-        } catch (\Throwable $e) {
-            Flight::json(['error' => 'Création impossible. Vérifie les identifiants utilisateur et statut.'], 400);
-            return;
-        }
+        $id = (new Panier(Flight::db()))->create($data);
 
         Flight::response()->status(201);
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Flight::json(['id' => (int) $id, 'message' => 'Commande créée']);
     }
-
     public static function modifier(int $id): void
     {
-        $model = new Panier(Flight::db());
-        if (!$model->getById($id)) {
-            Flight::json(['error' => 'Commande introuvable'], 404);
-            return;
-        }
-
-        $data = self::lireJson();
+        $data = json_decode(Flight::request()->getBody(), true);
         if ($data === null) {
             return;
         }
+
+        $erreurs = Panier::valider($data);
+
+        if ($erreurs !== []) {
+            $message = '';
+
+            foreach ($erreurs as $champ => $erreur) {
+                if ($message !== '') {
+                    $message .= '; ';
+                }
+
+                $message .= $champ . ' : ' . $erreur;
+            }
+
+            Reponse::erreur($message, 400);
+            return;
+        }
+
         $data = self::filtrerChamps($data);
-        if ($data === []) {
-            Flight::json(['error' => 'Aucun champ modifiable fourni'], 400);
-            return;
-        }
-
-        if (isset($data['idUtilisateur']) && (!is_numeric($data['idUtilisateur']) || (int) $data['idUtilisateur'] < 1)) {
-            Flight::json(['error' => 'idUtilisateur doit être un entier positif'], 400);
-            return;
-        }
-
-        try {
-            $model->update($id, $data);
-        } catch (\Throwable $e) {
-            Flight::json(['error' => 'Modification impossible. Vérifie les identifiants utilisateur et statut.'], 400);
-            return;
-        }
+        $id = (new Panier(Flight::db()))->update($id, $data);
 
         Flight::json(['message' => 'Commande modifiée']);
     }
@@ -87,7 +92,7 @@ class CommandeControllerV1
     {
         $model = new Panier(Flight::db());
         if ($model->softDelete($id) !== 1) {
-            Flight::json(['error' => 'Commande introuvable ou déjà supprimée'], 404);
+            Reponse::erreur('Commande introuvable ou déjà supprimée', 404);
             return;
         }
 
@@ -98,13 +103,13 @@ class CommandeControllerV1
     {
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
-            Flight::json(['error' => 'Corps JSON invalide'], 400);
+            Reponse::erreur('Corps JSON invalide', 400);
             return null;
         }
 
         foreach (array_keys($data) as $champ) {
             if (!in_array($champ, self::CHAMPS_MODIFIABLES, true)) {
-                Flight::json(['error' => "Champ non autorisé : $champ"], 400);
+                Reponse::erreur("Champ non autorisé : $champ", 400);
                 return null;
             }
         }
