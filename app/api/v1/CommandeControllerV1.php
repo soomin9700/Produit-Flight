@@ -8,7 +8,7 @@ use Reponse;
 
 class CommandeControllerV1
 {
-    private const CHAMPS_MODIFIABLES = ['idUtilisateur', 'daty', 'idStatut', 'dateEcheance'];
+    private const CHAMPS_MODIFIABLES = ['idUtilisateur', 'daty', 'idStatut', 'dateEcheance', 'montant'];
 
     public static function lister(): void
     {
@@ -60,33 +60,30 @@ class CommandeControllerV1
     }
     public static function modifier(int $id): void
     {
-        $model = new Panier(Flight::db());
-        if (!$model->getById($id)) {
-            Reponse::erreur('Commande introuvable', 404);
-            return;
-        }
-
-        $data = self::lireJson();
+        $data = json_decode(Flight::request()->getBody(), true);
         if ($data === null) {
             return;
         }
+
+        $erreurs = Panier::valider($data);
+
+        if ($erreurs !== []) {
+            $message = '';
+
+            foreach ($erreurs as $champ => $erreur) {
+                if ($message !== '') {
+                    $message .= '; ';
+                }
+
+                $message .= $champ . ' : ' . $erreur;
+            }
+
+            Reponse::erreur($message, 400);
+            return;
+        }
+
         $data = self::filtrerChamps($data);
-        if ($data === []) {
-            Reponse::erreur('Aucun champ modifiable fourni', 400);
-            return;
-        }
-
-        if (isset($data['idUtilisateur']) && (!is_numeric($data['idUtilisateur']) || (int) $data['idUtilisateur'] < 1)) {
-            Reponse::erreur('idUtilisateur doit être un entier positif', 400);
-            return;
-        }
-
-        try {
-            $model->update($id, $data);
-        } catch (\Throwable $e) {
-            Reponse::erreur('Modification impossible. Vérifie les identifiants utilisateur et statut.', 400);
-            return;
-        }
+        $id = (new Panier(Flight::db()))->update($id, $data);
 
         Flight::json(['message' => 'Commande modifiée']);
     }
