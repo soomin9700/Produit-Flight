@@ -7,7 +7,7 @@ use Flight;
 
 class CommandeControllerV1
 {
-    private const CHAMPS_MODIFIABLES = ['idUtilisateur', 'daty', 'idStatut', 'dateEcheance'];
+    private const CHAMPS_MODIFIABLES = ['idUtilisateur', 'daty', 'idStatut', 'dateEcheance', 'montant'];
 
     public static function lister(): void
     {

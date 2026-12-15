@@ -13,13 +13,13 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 0 | Préparation | Fait | 5 | 0c5278d |
+| 1 | Isoler le modèle | Fait | 0 | 0c5278d |
+| 2 | Première route API v1 | Fait | 5 | 54975ef |
+| 3 | Codes HTTP et erreurs JSON | Fait | 10 | f3fef74 |
+| 4 | POST, PUT, DELETE | Fait | 10 | 1db4b5d |
+| 5 | Validation et format d'erreur v1 | Fait | 5 | 3bd1c1d |
+| 6 | Pourquoi versionner (exercice) | Fait | 10 | 6d70740 |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
@@ -48,7 +48,29 @@ Content-Type: application/json
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+curl -i http://localhost:8000/api/v1/inconnu             # 404 + JSON
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:51:56 GMT
+Connection: close
+X-Powered-By: PHP/8.2.31
+Set-Cookie: tracy-session=c00d0288dc; expires=Wed, 15 Dec 2027 14:51:56 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
+
+
+itu@fahasoavana:~/Documents/Miantsa/S5/Fondamentaux-Flight/Produit-Flight$ curl -i http://localhost:8000/api/v1/commandes/99999     # 404 + JSON
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:52:28 GMT
+Connection: close
+X-Powered-By: PHP/8.2.31
+Set-Cookie: tracy-session=f1d04f03c5; expires=Wed, 15 Dec 2027 14:52:28 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"error":"Commande introuvable"}
+
 ```
 
 ### Partie 4 — POST / PUT / DELETE
@@ -108,7 +130,17 @@ itu@itu-FMVNE7H1E:~/N/s5/MrRojo/Produit-Flight/database$
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/commandes   -H "Content-Type: application/json" -d '{"idUtilisateur":"","montant":-5}'
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:59:14 GMT
+Connection: close
+X-Powered-By: PHP/8.2.31
+Set-Cookie: tracy-session=318e1552cf; expires=Wed, 15 Dec 2027 14:59:14 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"error":"Le champ idUtilisateur est obligatoire et doit \u00eatre un entier positif"}
+
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
