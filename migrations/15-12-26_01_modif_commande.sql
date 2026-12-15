@@ -1,0 +1,2 @@
+ALTER TABLE Panier
+add COLUMN montant DECIMAL(10, 2);
