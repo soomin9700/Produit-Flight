@@ -14,7 +14,10 @@ class CommandeControllerV1
     {
         $liste = (new Panier(Flight::db()))->getAllCpl();
         Flight::json($liste);
+
     }
+
+    // Lire une commande par son ID
 
     public static function lire(int $id): void
     {
