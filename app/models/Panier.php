@@ -8,6 +8,18 @@ class Panier extends BaseModel
     protected $pk = 'id';
 
 
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        if (empty($data['client']))
+            $erreurs['client'] = 'obligatoire';
+        if (!isset($data['montant']) || $data['montant'] < 0)
+            $erreurs['montant'] = 'entier positif attendu';
+        // TODO : statut parmi une liste autorisée, date au format AAAA-MM-JJ
+        return $erreurs;
+    }
+
+
 
     public function getAllCpl()
     {
@@ -259,8 +271,7 @@ class Panier extends BaseModel
         int $offset = 0,
         ?bool $deleted = null,
         bool $onlyOverdue = false
-    ): array
-    {
+    ): array {
         $sql = "SELECT p.*, u.nom AS utilisateur_nom, s.libelle AS statut_commande
                 FROM Panier p
                 JOIN Utilisateur u ON p.idUtilisateur = u.id
@@ -305,8 +316,7 @@ class Panier extends BaseModel
         $idUtilisateur = null,
         ?bool $deleted = null,
         bool $onlyOverdue = false
-    ): int
-    {
+    ): int {
         $sql = "SELECT COUNT(*)
                 FROM Panier p
                 WHERE 1=1";
@@ -454,7 +464,8 @@ class Panier extends BaseModel
         return [$where, $params];
     }
 
-    public function getStatDay(){
+    public function getStatDay()
+    {
         $sql = "WITH Jours(numero, jour) AS (
                 VALUES
                     (0, 'Dimanche'),
@@ -478,7 +489,8 @@ class Panier extends BaseModel
         return $stmt->fetchAll();
     }
 
-    public function getStatVenteMois(){
+    public function getStatVenteMois()
+    {
         $sql = "WITH RECURSIVE Mois(date_mois) AS (
                 SELECT date('now', 'start of month', '-4 months')
 
@@ -503,7 +515,8 @@ class Panier extends BaseModel
         return $stmt->fetchAll();
     }
 
-    public function getProdStat(){
+    public function getProdStat()
+    {
         $sql = "SELECT
                 pr.libelle AS produit,
                 COALESCE(SUM(pp.qte), 0) AS quantite_vendue
