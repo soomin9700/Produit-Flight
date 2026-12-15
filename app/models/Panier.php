@@ -11,8 +11,8 @@ class Panier extends BaseModel
     public static function valider(array $data): array
     {
         $erreurs = [];
-        if (empty($data['client']))
-            $erreurs['client'] = 'obligatoire';
+        if (empty($data['idUtilisateur']))
+            $erreurs['idUtilisateur'] = 'obligatoire';
         if (!isset($data['montant']) || $data['montant'] < 0)
             $erreurs['montant'] = 'entier positif attendu';
         // TODO : statut parmi une liste autorisée, date au format AAAA-MM-JJ
